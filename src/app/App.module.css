@@ -133,6 +133,13 @@
   }
 }
 
+/* Logo acima do celular os quatro nomes só cabem numa linha com menos respiro. */
+@media (min-width: 521px) and (max-width: 600px) {
+  .nav a {
+    padding-inline: 0.35rem;
+  }
+}
+
 @media (max-width: 520px) {
   /* Nome na primeira linha; aviso e reinício dividem a segunda. */
   .header {

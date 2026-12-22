@@ -68,6 +68,28 @@ describe('tela de atendimento', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Avançar para a véspera' }))
     expect(screen.getByText(/Não há reserva pendente/)).toBeInTheDocument()
   })
+
+  it('avisa que o lembrete já foi, anuncia a quem vem de outra aba e limpa na conversa nova', async () => {
+    render(<App store={newStore()} />)
+    const advance = () =>
+      userEvent.click(screen.getByRole('button', { name: 'Avançar para a véspera' }))
+    const announced = () => screen.queryAllByRole('status').map((node) => node.textContent)
+
+    await advance()
+    expect(screen.getByRole('button', { name: 'Sem resposta: liberar horário' })).toBeInTheDocument()
+
+    await advance()
+    expect(chat().getByText(/O lembrete já foi enviado/)).toBeInTheDocument()
+    expect(announced().join('')).toBe('')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Agenda' }))
+    await advance()
+    expect(announced().join('')).toMatch(/O lembrete já foi enviado/)
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nova conversa' }))
+    expect(chat().queryByText(/O lembrete já foi enviado/)).not.toBeInTheDocument()
+    expect(announced().join('')).toBe('')
+  })
 })
 
 describe('agenda em semana de feriado', () => {

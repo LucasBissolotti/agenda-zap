@@ -26,6 +26,9 @@ const ADVANCE_NOTICES: Record<AdvanceResult, string> = {
   sem_reserva: 'Não há reserva pendente desta cliente. Marque um horário primeiro (botão Marcar).',
 }
 
+/** O aviso vale só para a conversa como ela está: resposta nova ou conversa nova o tiram da tela. */
+const momentOf = (state: DemoState) => `${state.conversa.id}:${state.mensagens.length}`
+
 /** Quem a clínica espera hoje, um a um, para o dia caber na primeira dobra. */
 function Today({ state, now }: { state: DemoState; now: Date }) {
   const key = toDayKey(now)
@@ -65,10 +68,9 @@ function Today({ state, now }: { state: DemoState; now: Date }) {
 export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelayMs: number }) {
   const state = useDemo(store)
   const [tab, setTab] = useState<Tab>('conversa')
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState({ text: '', moment: '', press: 0, fromOtherTab: false })
 
   async function runScript(id: ScriptId) {
-    setNotice('')
     setTab('conversa')
     store.newConversation()
     const born = store.generation()
@@ -80,13 +82,18 @@ export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelay
   }
 
   function advance() {
+    // Vindo de outra aba, a conversa ainda está escondida e não anuncia a nota ao leitor de tela.
+    const fromOtherTab = tab !== 'conversa'
     setTab('conversa')
-    setNotice(ADVANCE_NOTICES[store.advanceToEve()])
+    const text = ADVANCE_NOTICES[store.advanceToEve()]
+    const moment = momentOf(store.getState())
+    setNotice((previous) => ({ text, moment, press: previous.press + 1, fromOtherTab }))
   }
 
   const panel = (id: Tab) => (tab === id ? '' : styles.hiddenOnMobile)
 
   const now = store.now()
+  const noticeText = notice.moment === momentOf(state) ? notice.text : ''
 
   return (
     <div className={styles.screen}>
@@ -105,8 +112,9 @@ export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelay
           alt="Três cães boxer sentados lado a lado, olhando para cima"
         />
       </div>
-      <p role="status" className={notice ? styles.notice : 'sr-only'}>
-        {notice}
+
+      <p role="status" className="sr-only">
+        {notice.fromOtherTab && <span key={notice.press}>{noticeText}</span>}
       </p>
 
       <div className={styles.tabs} role="group" aria-label="Painéis">
@@ -119,7 +127,13 @@ export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelay
 
       <div className={styles.grid}>
         <div className={`${styles.chat} ${panel('conversa')}`}>
-          <Chat store={store} state={state} onScript={(id) => void runScript(id)} />
+          <Chat
+            store={store}
+            state={state}
+            notice={noticeText}
+            noticeKey={notice.press}
+            onScript={(id) => void runScript(id)}
+          />
         </div>
         <div className={`${styles.agenda} ${panel('agenda')}`}>
           <WeekAgenda state={state} now={now} active={tab === 'agenda'} />

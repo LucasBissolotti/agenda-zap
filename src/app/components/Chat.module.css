@@ -184,6 +184,25 @@
   overflow-wrap: anywhere;
 }
 
+/* Nota do aplicativo no meio da conversa, como os avisos de um mensageiro. */
+.system {
+  flex: none;
+  align-self: center;
+  max-width: 95%;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.system:only-child {
+  margin: auto;
+}
+
 .dock {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -287,6 +306,18 @@
   }
 }
 
+/* Só no celular os rótulos completos não cabem numa linha; o nome dos botões continua inteiro. */
+@media (max-width: 539px) {
+  .longLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 @media (max-width: 340px) {
   .header .fresh {
     max-width: 4.25rem;
@@ -298,6 +329,11 @@
   .welcome img {
     width: 3rem;
     height: 3rem;
+  }
+
+  /* Com o lembrete aberto, o espaço vai para a conversa; os roteiros voltam depois da resposta. */
+  .quick + .suggestions {
+    display: none;
   }
 }
 

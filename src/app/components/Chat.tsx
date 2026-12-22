@@ -32,10 +32,16 @@ function timeOf(messages: Message[], index: number): string {
 export function Chat({
   store,
   state,
+  notice,
+  noticeKey,
   onScript,
 }: {
   store: DemoStore
   state: DemoState
+  /** Aviso do próprio aplicativo, mostrado dentro da conversa para não empurrar a tela. */
+  notice: string
+  /** Muda a cada aviso, mesmo repetido, para ele voltar à vista. */
+  noticeKey: number
   onScript: (id: ScriptId) => void
 }) {
   const [text, setText] = useState('')
@@ -45,7 +51,7 @@ export function Chat({
   // Com mensagens, a conversa acompanha a última; vazia, começa do alto para a foto não sumir.
   useEffect(() => {
     if (log.current) log.current.scrollTop = mensagens.length > 0 ? log.current.scrollHeight : 0
-  }, [mensagens.length, conversa.emAtendimentoHumano])
+  }, [mensagens.length, conversa.emAtendimentoHumano, notice, noticeKey])
 
   // Quem está no fim da conversa continua no fim quando a caixa encolhe (aviso, janela menor).
   useEffect(() => {
@@ -91,7 +97,7 @@ export function Chat({
       </header>
 
       <div ref={log} className={styles.log} role="log" aria-label="Mensagens" tabIndex={0}>
-        {mensagens.length === 0 && (
+        {mensagens.length === 0 && !notice && (
           <figure className={styles.welcome}>
             <img src={boasVindas} alt="Filhote de cocker dourado deitado em uma almofada" />
             <figcaption>
@@ -119,19 +125,28 @@ export function Chat({
             <p className={styles.summary}>{handoffSummary(state)}</p>
           </div>
         )}
+        {notice && (
+          <p key={noticeKey} className={styles.system}>
+            {notice}
+          </p>
+        )}
       </div>
 
       <div className={styles.dock}>
         {conversa.etapa === 'confirmando_lembrete' && (
           <div className={styles.quick} role="group" aria-label="Resposta ao lembrete">
             <button type="button" className="primary" onClick={() => void store.send('sim')}>
-              Responder SIM
+              <span className={styles.longLabel}>Responder </span>SIM
             </button>
             <button type="button" onClick={() => void store.send('não')}>
-              Responder NÃO
+              <span className={styles.longLabel}>Responder </span>NÃO
             </button>
-            <button type="button" onClick={() => store.releaseUnconfirmed()}>
-              Sem resposta: liberar horário
+            <button
+              type="button"
+              aria-label="Sem resposta: liberar horário"
+              onClick={() => store.releaseUnconfirmed()}
+            >
+              Sem resposta<span className={styles.longLabel}>: liberar horário</span>
             </button>
           </div>
         )}
