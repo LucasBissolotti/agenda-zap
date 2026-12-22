@@ -1,0 +1,114 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.scripts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.notice {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-radius: 8px;
+  padding: 0.4rem 0.75rem;
+}
+
+.tabs {
+  display: none;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+  grid-template-rows: minmax(250px, 1.9fr) minmax(170px, 1fr);
+  gap: 0.75rem;
+  height: max(560px, calc(100dvh - 11rem));
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.panel > * {
+  flex: 1;
+  min-height: 0;
+}
+
+.chat {
+  grid-row: 1 / span 2;
+}
+
+@media (max-width: 860px) {
+  .screen {
+    gap: 0.5rem;
+  }
+
+  /* Seis botões em duas linhas, para o campo de mensagem caber na primeira tela. */
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.3rem;
+  }
+
+  .scripts {
+    display: contents;
+  }
+
+  .scripts > span {
+    display: none;
+  }
+
+  .scripts button,
+  .advance {
+    padding: 0.2rem 0.3rem;
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.6fr;
+    gap: 0.25rem;
+  }
+
+  .tabs button {
+    padding: 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .tabs button[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  .grid {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+
+  .chat {
+    height: max(320px, calc(100dvh - 20.5rem));
+  }
+
+  .hiddenOnMobile {
+    display: none;
+  }
+}

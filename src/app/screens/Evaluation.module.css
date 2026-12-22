@@ -1,0 +1,157 @@
+.screen {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.intro {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.progress progress {
+  width: 14rem;
+  accent-color: var(--accent);
+}
+
+.scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.score {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding: 0.75rem 0.85rem;
+}
+
+.score dt {
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.score dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.score strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.mainScore {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.mainScore dt {
+  color: var(--accent-strong);
+}
+
+.caveat {
+  padding: 0.85rem 1rem;
+}
+
+.caveat ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.filter {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.filter button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.cases {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.case {
+  padding: 0.65rem 0.85rem;
+}
+
+.case summary {
+  cursor: pointer;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.first {
+  flex: 1;
+  min-width: 8rem;
+  overflow-wrap: anywhere;
+}
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.6rem 0;
+  font-size: 0.85rem;
+}
+
+.compare th,
+.compare td {
+  text-align: left;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+
+.wrong {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.talk {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.talk li {
+  white-space: pre-line;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.4rem 0.6rem;
+}
+
+.talk .customer {
+  background: var(--accent-soft);
+}

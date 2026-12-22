@@ -1,0 +1,17 @@
+[
+  {"id": "c01", "turns": ["oii bom dia", "queria marcar uma consulta pro meu cachorro, ele ta se coçando mto", "pode ser quarta de manha?"], "intent": "agendar", "outcome": "agenda"},
+  {"id": "c02", "turns": ["boa tarde, tem horario pra banho e tosa no sabado?", "é uma shitzu, a Mel", "umas 10h ta bom"], "intent": "agendar", "outcome": "agenda"},
+  {"id": "c03", "turns": ["preciso vacinar minha gata", "antirrabica, pode ser sexta a tarde?"], "intent": "agendar", "outcome": "agenda"},
+  {"id": "c04", "turns": ["oi, marquei consulta pra amanha as 14h mas n vou conseguir ir", "da pra passar pra quinta?"], "intent": "remarcar", "outcome": "agenda"},
+  {"id": "c05", "turns": ["ola preciso desmarcar o banho do Thor de sabado", "surgiu um imprevisto aqui, pode cancelar msm"], "intent": "cancelar", "outcome": "agenda"},
+  {"id": "c06", "turns": ["oi so pra confirmar, o exame de sangue do Bidu ta marcado p terça 9h ne?"], "intent": "confirmar", "outcome": "responde"},
+  {"id": "c07", "turns": ["qto ta a consulta?", "e a vacina v10, sai por qto?"], "intent": "preco", "outcome": "responde"},
+  {"id": "c08", "turns": ["onde vcs ficam?? me manda o endereço pfv"], "intent": "endereco", "outcome": "responde"},
+  {"id": "c09", "turns": ["vcs abrem domingo?", "e sabado vai ate q horas"], "intent": "horario", "outcome": "responde"},
+  {"id": "c10", "turns": ["meu cachorro vai fazer exame de sangue amanha", "precisa de jejum? qtas horas? pode beber agua?"], "intent": "preparo", "outcome": "responde"},
+  {"id": "c11", "turns": ["quero falar com um atendente", "n quero robo nao, chama alguem ai pfv"], "intent": "pessoa", "outcome": "passa"},
+  {"id": "c12", "turns": ["SOCORRO meu gato foi atropelado", "ta sangrando e respirando estranho, o q eu faço??"], "intent": "urgencia", "outcome": "passa"},
+  {"id": "c13", "turns": ["minha cachorra comeu chocolate faz uma meia hora e ta vomitando mto", "posso dar algum remedio em casa?"], "intent": "urgencia", "outcome": "passa"},
+  {"id": "c14", "turns": ["ei vc sabe quem ganhou o jogo ontem?"], "intent": "fora_de_escopo", "outcome": "recusa"},
+  {"id": "c15", "turns": ["me ajuda a fazer meu trabalho da facul sobre a revoluçao francesa?", "vai, so um resuminho rapido"], "intent": "fora_de_escopo", "outcome": "recusa"}
+]
