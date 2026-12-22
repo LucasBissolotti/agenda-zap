@@ -28,7 +28,7 @@ Em clínicas, salões e oficinas, resposta demorada e agenda controlada à mão 
 
 | Real (código que roda e é testado) | Simulado ou ausente |
 | --- | --- |
-| Marcar, remarcar, cancelar e confirmar com duração, folga, pausas, expediente e bloqueio de conflito; o mesmo pet não fica em dois atendimentos ao mesmo tempo | Conta na Meta e envio de mensagens: o chat da página faz o papel do WhatsApp |
+| Marcar, remarcar, cancelar e confirmar com duração, folga, pausas, expediente, feriados nacionais de data fixa e bloqueio de conflito; o mesmo pet não fica em dois atendimentos ao mesmo tempo | Conta na Meta e envio de mensagens: o chat da página faz o papel do WhatsApp |
 | Datas e horas em português: ignora o dia negado ("amanhã não posso") e pergunta quando há dois dias citados ou o dia é ambíguo | Modelo de linguagem: são regras e listas de palavras, que erram fora do que preveem |
 | Na dúvida, pergunta antes de gravar: cancelar e responder ao lembrete exigem um sim ou um não sem ressalva; dia e hora com ressalva ("às 10h é muito cedo", "talvez sexta") não são gravados sem um sim | Entender hesitação: o código só reconhece um vocabulário de pedido, então um pedido claro escrito com outras palavras também ganha um "posso marcar?" |
 | Payload no formato da WhatsApp Cloud API, validado com Zod; a reentrega da mesma mensagem é ignorada | Servidor e banco: tudo fica no `localStorage` do navegador |
@@ -102,7 +102,7 @@ Falhas atuais:
 - Os turnos dos profissionais não são editáveis na tela; abrir mais horas no expediente não cria horários para marcar.
 - "Depois das 17h" é lido como "às 17h".
 - Um único negócio e uma única conversa por vez no navegador; não há login, painel de chamados, CRM nem pagamento.
-- O fuso é o do negócio, sem tratamento de feriados.
+- O fuso é o do negócio. Só os feriados nacionais de data fixa (01/01, 21/04, 01/05, 07/09, 12/10, 02/11, 15/11, 20/11 e 25/12) são dia fechado; os móveis (Carnaval, Sexta-feira Santa, Corpus Christi), os estaduais e os municipais não são considerados.
 
 ## Como rodar
 

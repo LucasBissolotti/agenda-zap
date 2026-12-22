@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { scriptMessages, type ScriptId } from '../../src/app/scripts'
 import { createDemoStore } from '../../src/app/store'
+import { holidayName } from '../../src/core/holidays'
 
 async function play(id: ScriptId, now: Date, before: ScriptId[] = []) {
   const store = createDemoStore({ realNow: () => now })
@@ -12,6 +13,8 @@ async function play(id: ScriptId, now: Date, before: ScriptId[] = []) {
     }
   }
   const state = store.getState()
+  // Em nenhuma data a demonstração marca ou mostra atendimento em feriado.
+  expect(state.agendamentos.filter((a) => holidayName(a.inicio))).toEqual([])
   return {
     store,
     state,
@@ -26,6 +29,8 @@ const MOMENTS = [
   new Date(Date.UTC(2026, 11, 31, 15)),
   new Date(Date.UTC(2027, 0, 1, 2)),
   new Date(Date.UTC(2026, 3, 30, 22)),
+  // Fim de ano: Natal e Ano-Novo caem dentro das próximas datas.
+  ...[22, 24, 25, 31].flatMap((day) => [7, 13, 23].map((h) => new Date(Date.UTC(2026, 11, day, h + 3)))),
 ]
 
 describe.each(MOMENTS.map((m) => [m.toISOString(), m] as const))('roteiros em %s', (_label, now) => {

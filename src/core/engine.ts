@@ -14,6 +14,7 @@ import {
   refusesSomething,
   releasesAppointment,
 } from './answers'
+import { HOLIDAY_DATES, holidayName } from './holidays'
 import type { Interpretation, Interpreter } from './interpreter'
 import { findKnowledge, hoursFact, knowledgeFact, preparoFact, priceFact, type Fact } from './knowledge'
 import type { Agenda, SlotProblem } from './scheduling'
@@ -118,6 +119,12 @@ export function describeAppointment(base: Base, a: Appointment): string {
   return `${service}${pet} em ${formatStamp(a.inicio)}${pro ? ` com ${pro}` : ''}`
 }
 
+/** Explica ao cliente por que um dia de feriado não tem horário. */
+function holidayNotice(dayKey: string): string | undefined {
+  const name = holidayName(dayKey)
+  return name && `Não atendemos em ${formatDay(dayKey)}: é feriado (${name}).`
+}
+
 function joinList(items: string[]): string {
   return items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} ou ${items.at(-1)}`
 }
@@ -207,9 +214,11 @@ class Turn {
       const address = this.base.conhecimento.find((k) => k.id === 'endereco')
       const weekday = this.agora.getDay()
       const minutes = this.agora.getHours() * 60 + this.agora.getMinutes()
-      const open = this.base.negocio.expediente.some(
-        (s) => s.dia === weekday && minutes >= toMinutes(s.inicio) && minutes < toMinutes(s.fim),
-      )
+      const open =
+        !holidayName(toDayKey(this.agora)) &&
+        this.base.negocio.expediente.some(
+          (s) => s.dia === weekday && minutes >= toMinutes(s.inicio) && minutes < toMinutes(s.fim),
+        )
       const where = open
         ? (address?.resposta ?? '')
         : 'Estamos fora do horário de atendimento: procure agora um hospital veterinário 24 horas.'
@@ -525,6 +534,14 @@ class Turn {
     }
   }
 
+  /** Avisa e esquece um dia de feriado citado antes de haver serviço para procurar horário. */
+  private dropHoliday(): string {
+    const notice = this.campos.data ? holidayNotice(this.campos.data) : undefined
+    if (!notice) return ''
+    delete this.campos.data
+    return `${notice} `
+  }
+
   private smallTalk(interp: Interpretation): void {
     const service = this.service(this.campos.servicoId)
     if (service) {
@@ -546,9 +563,10 @@ class Turn {
     }
     if (this.campos.data || this.campos.hora) {
       this.conversa.etapa = 'coletando'
+      const holiday = this.dropHoliday()
       this.reply(
         'pergunta',
-        `Você quer marcar um horário? Diga o serviço: ${joinList(this.base.servicos.map((s) => s.nome))}.`,
+        `${holiday}Você quer marcar um horário? Diga o serviço: ${joinList(this.base.servicos.map((s) => s.nome))}.`,
       )
       return
     }
@@ -596,7 +614,7 @@ class Turn {
       return preparoFact(current)
     }
     if (intent === 'horario') {
-      return this.base.negocio.expediente.length ? hoursFact(this.base, interp.diasCitados) : null
+      return this.base.negocio.expediente.length ? this.hours(interp) : null
     }
     const text = normalize(this.mensagem.texto)
     const item =
@@ -604,6 +622,26 @@ class Turn {
         ? this.base.conhecimento.find((k) => k.id === 'endereco')
         : findKnowledge(this.base, text)
     return item ? knowledgeFact(item) : null
+  }
+
+  /** O expediente, com o aviso de feriado que vale para a pergunta. */
+  private hours(interp: Interpretation): Fact {
+    const fact = hoursFact(this.base, interp.diasCitados)
+    const text = normalize(this.mensagem.texto)
+    // O dia perguntado (ou hoje, em "estão abertos agora?") pode ser feriado.
+    const day = interp.campos.data ?? (/\bagora\b/.test(text) ? toDayKey(this.agora) : undefined)
+    const notes: string[] = []
+    const notice = day && holidayNotice(day)
+    if (notice) notes.push(notice)
+    if (/\b(feriados?|natal|ano novo)\b/.test(text)) {
+      notes.push(
+        `Não atendemos nos feriados nacionais de data fixa: ${HOLIDAY_DATES.join(', ')}. ` +
+          'Os feriados móveis, como o Carnaval, não entram nessa lista.',
+      )
+    } else if (!notice && (!day || interp.diasCitados.length === 0)) {
+      notes.push('Feriados nacionais de data fixa: fechado.')
+    }
+    return { ...fact, texto: [fact.texto, ...notes].join('\n') }
   }
 
   /** Informa as reservas do telefone sem mudar nada nelas. */
@@ -652,12 +690,23 @@ class Turn {
     }
   }
 
-  /** Horários em que o pet já tem atendimento marcado. */
+  /**
+   * Atendimentos do pet que ainda não terminaram. Diferente de `upcomingFor`, conta o que
+   * já começou: o pet continua ocupado até o fim dele.
+   */
   private petAppointments(pet: string | undefined, ignorarId?: string): Appointment[] {
     if (!pet) return []
-    return upcomingFor(this.agendamentos, this.conversa.telefone, this.agora).filter(
-      (a) => a.id !== ignorarId && normalize(a.pet) === normalize(pet),
-    )
+    const now = toStamp(this.agora)
+    return this.agendamentos
+      .filter(
+        (a) =>
+          a.telefone === this.conversa.telefone &&
+          a.status !== 'cancelado' &&
+          a.fim > now &&
+          a.id !== ignorarId &&
+          normalize(a.pet) === normalize(pet),
+      )
+      .sort((a, b) => a.inicio.localeCompare(b.inicio))
   }
 
   private petClash(
@@ -709,12 +758,18 @@ class Turn {
   ): void {
     delete this.campos.hora
     delete this.campos.vistos
+    const holiday = query.data ? holidayNotice(query.data) : undefined
     const slots = this.search(query)
     if (slots.length === 0) {
       this.conversa.etapa = 'coletando'
-      this.reply('pergunta', 'Não encontrei vaga nas próximas semanas. Quer tentar outra data?')
+      this.reply(
+        'pergunta',
+        `${holiday ? `${holiday} ` : ''}Não encontrei vaga nas próximas semanas. Quer tentar outra data?`,
+      )
       return
     }
+    // O feriado já explica por que as opções são de outro dia.
+    if (holiday) return this.present(slots, `${holiday} ${lead}`)
     const otherDay = query.data && slots[0]!.inicio.slice(0, 10) !== query.data
     this.present(slots, `${lead}${otherDay ? ` Não há vaga em ${formatDay(query.data!)}.` : ''}`)
   }
@@ -827,12 +882,14 @@ class Turn {
     if (this.dateProblem(interp)) return
     if (!f.servicoId) {
       this.conversa.etapa = 'coletando'
+      const holiday = this.dropHoliday()
       const options = this.base.servicos.filter((s) => f.opcoesServico?.includes(s.id))
       this.reply(
         'pergunta',
-        options.length
-          ? `Qual deles você precisa: ${joinList(options.map((s) => s.nome))}?`
-          : `Qual serviço você quer marcar? Temos: ${joinList(this.base.servicos.map((s) => s.nome))}.`,
+        holiday +
+          (options.length
+            ? `Qual deles você precisa: ${joinList(options.map((s) => s.nome))}?`
+            : `Qual serviço você quer marcar? Temos: ${joinList(this.base.servicos.map((s) => s.nome))}.`),
       )
       return
     }
@@ -928,6 +985,8 @@ class Turn {
     const pro = this.professionalName(this.campos.profissionalId)
     const reasons: Record<SlotProblem, string> = {
       passado: 'Esse horário já passou.',
+      // `offer` explica o feriado, que vale para o dia inteiro.
+      feriado: '',
       fechado: 'Não atendemos nesse dia.',
       fora_do_expediente: pro
         ? `${pro} não atende nesse horário.`
@@ -936,7 +995,7 @@ class Turn {
     }
     this.offer(
       { data: inicio.slice(0, 10), hora: inicio.slice(11), ...(ignorarId ? { ignorarId } : {}) },
-      `${reasons[motivo]} Posso oferecer:`,
+      `${reasons[motivo]} Posso oferecer:`.trimStart(),
     )
   }
 

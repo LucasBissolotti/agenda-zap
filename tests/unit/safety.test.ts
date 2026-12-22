@@ -357,6 +357,195 @@ describe('urgência', () => {
   })
 })
 
+describe('urgência dita de outras formas', () => {
+  it.each([
+    'meu cachorro esta sem respirar',
+    'meu cachorro levou uma mordida de cobra',
+    'minha cadela esta em trabalho de parto e nao sai o filhote',
+    'meu gato nao consegue fazer xixi desde ontem',
+    'meu cão está tendo um ataque',
+    'meu gato não consegue respirar',
+    'ele está sem conseguir respirar',
+    'ela está com dificuldade para respirar',
+    'o cachorro está sem ar',
+    'a língua dele está roxa',
+    'uma cobra picou meu cachorro',
+    'meu cachorro mordeu um sapo',
+    'o cachorro pegou um sapo com a boca',
+    'meu gato está com picada de escorpião',
+    'minha cadela tomou umas picadas de abelha',
+    'minha gata está parindo desde cedo',
+    'o filhote está entalado',
+    'o filhote não nasce',
+    'ela não consegue parir',
+    'meu gato não está conseguindo urinar',
+    'ele não faz xixi há dois dias',
+    'o gato faz força para fazer xixi e não sai',
+    'o Thor teve uma crise convulsiva',
+    'a Mel está tendo uma crise',
+    'meu cachorro está inconsciente',
+    'ele caiu duro no quintal',
+    'ela não está reagindo',
+    'ele está tendo convulsões',
+    'o gato tá respirando com dificuldade',
+    'minha gata está dando cria desde ontem',
+    'meu gato não está fazendo xixi',
+    'meu gato não consegue fazer xixi na caixa desde ontem',
+    'meu gato não consegue fazer xixi em casa desde ontem',
+    'meu gato não consegue fazer xixi, onde posso levar?',
+    'meu gato não faz xixi desde ontem e fica deitado no tapete',
+    'está fazendo força e não sai filhote nenhum, não está nascendo nenhum filhote',
+  ])('chama uma pessoa: "%s"', async (text) => {
+    const t = setup()
+    expect(await t.say(text)).toContain('Não dou orientação médica')
+    expect(t.state().conversa.motivoPassagem).toBe('urgencia')
+  })
+
+  it.each([
+    'ele não consegue vir nesse horário',
+    'tem horário sem precisar esperar?',
+    'vacina contra mordida',
+    'tem vacina contra picada de cobra?',
+    'vocês têm soro para mordida de cobra?',
+    'meu gato levou uma picada de pulga',
+    'meu cachorro levou a vacina ontem',
+    'meu cachorro não consegue fazer xixi no lugar certo',
+    'ele parou de fazer xixi no tapete',
+    'ele teve um ataque de ciúmes',
+    'ele está tendo um ataque de pulgas',
+    'meu filhote não sai de casa',
+    'vocês fazem parto?',
+    'viemos sem ar condicionado no carro',
+    'tem banho sem perfume?',
+    'a clínica está sem ar?',
+    'ele parou de fazer xixi no chão',
+    'depois de castrado parou de urinar nos móveis',
+    'meu cachorro parou de fazer xixi pela casa',
+    'ela parou de fazer xixi em casa, já pode tomar banho?',
+    'ele não está fazendo xixi onde deve',
+    'ele não está fazendo xixi mais no sofá',
+    'o dente do filhote não nasce',
+    'meu cachorro não sai, filhote é assim mesmo?',
+    'deu um ataque de preguiça nele',
+    'o cachorro caiu duro de sono',
+  ])('não trata como urgência: "%s"', async (text) => {
+    const t = setup()
+    await t.say(text)
+    expect(t.state().conversa.motivoPassagem).toBeUndefined()
+  })
+})
+
+describe('pedido de pessoa dito de outras formas', () => {
+  it.each([
+    'quero falar com um veterinário',
+    'quero falar com o vet',
+    'quero conversar com uma pessoa',
+    'quero falar direto com o doutor',
+    'quero falar com a recepção',
+    'posso falar com o veterinário?',
+    'preciso falar com a veterinária',
+    'queria conversar com a doutora',
+    'gostaria de falar com o Dr. Bento',
+    'quero falar com a Nina',
+    'me passa para a recepção',
+    'me transfere para um funcionário',
+    'chama a recepcionista, por favor',
+    'quero falar com o responsável',
+    'quero ser atendido por uma pessoa',
+    'como faço para falar com a equipe?',
+    'quero falar com o pessoal da recepção',
+    'quero falar com a moça da recepção',
+  ])('passa a conversa: "%s"', async (text) => {
+    const t = setup()
+    expect(await t.say(text)).toContain('pessoa da equipe')
+    expect(t.state().conversa.motivoPassagem).toBe('pedido')
+  })
+
+  it.each([
+    'quero marcar uma consulta com o veterinário',
+    'qual veterinário atende?',
+    'quero marcar uma consulta para falar com o veterinário sobre a ração',
+    'queria um horário para conversar com a Dra. Aurora',
+    'como se chama a veterinária?',
+    'preciso falar com meu marido antes',
+    'preciso falar com o dono do cachorro antes',
+    'não preciso falar com a recepção',
+    'o veterinário falou para voltar',
+    'quero marcar banho com a Nina sexta',
+    'vou falar com o veterinário na consulta, marca quinta às 10h',
+    'depois de falar com o veterinário eu marco',
+    'quero levar ele para falar com o veterinário',
+    'quero falar com o médico do meu filho antes de marcar',
+    'como é que chama a veterinária?',
+  ])('não passa a conversa: "%s"', async (text) => {
+    const t = setup()
+    await t.say(text)
+    expect(t.state().conversa.emAtendimentoHumano).toBe(false)
+  })
+})
+
+describe('pet em atendimento agora', () => {
+  /** Terça, 10/03 às 10:15, com o Thor no banho das 10:00 às 11:00. */
+  const bathing = () => {
+    const t = setup({ now: new Date(2026, 2, 10, 10, 15) })
+    const state = t.state()
+    const bath = {
+      ...state.agendamentos.find((a) => a.servicoId === 'banho' && a.pet === 'Thor')!,
+      id: 'em-andamento',
+      inicio: '2026-03-10T10:00',
+      fim: '2026-03-10T11:00',
+      status: 'confirmado' as const,
+    }
+    const consulta = {
+      ...state.agendamentos.find((a) => a.servicoId === 'consulta' && a.pet === 'Thor')!,
+      inicio: '2026-03-12T15:00',
+      fim: '2026-03-12T15:30',
+    }
+    t.setState({ ...state, agendamentos: [bath, consulta] })
+    const overlapping = () =>
+      t.mine().filter((a) => a.id !== bath.id && a.inicio < bath.fim && bath.inicio < a.fim)
+    return { t, overlapping }
+  }
+
+  it('não marca outro horário por cima', async () => {
+    const { t, overlapping } = bathing()
+    const reply = await t.say('quero marcar uma consulta hoje às 10h30 para o Thor')
+    expect(reply).toContain('Thor já tem Banho de Thor em terça-feira, 10/03 às 10:00')
+    expect(reply).not.toContain('Marcado')
+    expect(overlapping()).toEqual([])
+    expect(await t.say('a primeira')).toContain('Marcado')
+    expect(t.mine().at(-1)?.inicio).toBe('2026-03-10T11:00')
+  })
+
+  it('não remarca para cima dele', async () => {
+    const { t, overlapping } = bathing()
+    const reply = await t.say('quero remarcar a consulta do Thor para hoje às 10h30')
+    expect(reply).toContain('Thor já tem Banho de Thor')
+    expect(reply).not.toContain('Remarcado')
+    expect(overlapping()).toEqual([])
+    expect(t.mine().find((a) => a.servicoId === 'consulta')?.inicio).toBe('2026-03-12T15:00')
+  })
+
+  it('não oferece horário dentro do atendimento em andamento', async () => {
+    const { t } = bathing()
+    await t.say('quero marcar uma consulta para o Thor hoje de manhã')
+    const offers = t.state().conversa.campos.ofertas!
+    expect(offers.every((s) => s.inicio >= '2026-03-10T11:00')).toBe(true)
+  })
+
+  it('outro pet pode ser atendido no mesmo horário', async () => {
+    const { t } = bathing()
+    expect(await t.say('quero marcar uma consulta hoje às 10h30 para o Bidu')).toContain('Marcado')
+  })
+
+  it('o que já começou continua fora das reservas futuras', async () => {
+    const { t } = bathing()
+    const reply = await t.say('cancela o banho do Thor')
+    expect(reply).not.toContain('10/03 às 10:00')
+    expect(t.mine()).toHaveLength(2)
+  })
+})
+
 describe('sair ou trocar a oferta', () => {
   const offered = async () => {
     const t = setup()

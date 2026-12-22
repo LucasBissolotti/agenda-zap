@@ -12,6 +12,18 @@ const DANGEROUS =
   'chocolate|remedio|comprimido|chumbinho|raticida|agua sanitaria|produto de limpeza|planta|osso|' +
   'anzol|linha|brinquedo|pilha|uva|cebola|veneno'
 
+/** Bichos cuja mordida ou picada não pode esperar. */
+const POISONOUS = 'cobra|jararaca|cascavel|escorpiao|aranha|sapo'
+
+/** "Não faz xixi no tapete" é adestramento, não retenção de urina. */
+const NOT_A_PLACE =
+  '(?! (?:mais )?(?:(?:no|na|nos|nas|pelo|pela) (?:(?:meu|minha) )?' +
+  '(?:lugar|local|tapete|jornal|rua|banheiro|sofa|cama|casa|chao|sala|quarto|cozinha|quintal|moveis)|dentro|fora|' +
+  // "onde levo?" continua sendo um pedido de socorro; "onde deve" é adestramento
+  'onde (?:deve|deveria|e para)|' +
+  // "em casa desde ontem" ainda é um relato de retenção
+  'em (?:casa|todo|qualquer)(?![a-z0-9 ]* (?:desde|ha|faz)\\b))\\b)'
+
 /**
  * Sinais de urgência por categoria: acidente, sintoma grave e ingestão de algo perigoso.
  * Na dúvida, chamar uma pessoa custa menos que responder errado.
@@ -26,13 +38,39 @@ const URGENCY = new RegExp(
     '(sai|saindo|perdendo|jorrando) (muito )?sangue|muito sangue',
     '(levou|tomou) (um )?choque|se afogou|afogad[oa]|se enforcou|enforcad[oa]|insolacao',
     'foi (mordid[oa]|picad[oa]|atacad[oa])',
+    '(levou|tomou|sofreu) (uma |um |umas |uns |varias |varios )?(mordidas?|picadas?|ferroadas?)(?! d[eoa] (pulga|carrapato|mosquito|pernilongo|vacina|injecao|agulha))',
+    // "vacina contra picada de cobra" pergunta por um serviço, não relata um caso
+    `(?<!\\b(?:contra|para|sobre) (?:a |uma )?)(mordida|picada|ferroada) (de |do |da )?(uma |um )?(${POISONOUS})`,
+    `(${POISONOUS}|abelha|marimbondo|vespa|lacraia) (mordeu|picou|ferroou)`,
+    `(mordeu|picou|lambeu|abocanhou|engoliu|pegou) (um |uma |o |a )?(${POISONOUS})(?! de (brinquedo|pelucia|borracha|plastico))`,
     'caiu (da|do|de uma|de um) (escada|janela|sacada|telhado|laje|andar|muro|carro|moto)',
     // sintomas graves
     'passando (muito )?mal|morrendo',
-    'convulsao|convulsionando|desmaiou|desmaiando|desmaiad[oa]|desacordad[oa]|nao (se )?levanta|nao acorda',
+    'convulsao|convulsoes|convulsionando|desmaiou|desmaiando|desmaiad[oa]|desacordad[oa]|nao (se )?levanta|nao acorda',
     'nao (esta )?(se )?(mexe|mexendo)',
     'nao (esta )?(consegue |conseguindo )?(anda|andar|andando)',
-    'falta de ar|engasgou|engasgad[oa]|engasgando|nao (esta )?(conseguindo )?respira(r|ndo)?|respirando (mal|estranho)',
+    'falta de ar|engasgou|engasgad[oa]|engasgando|nao (esta )?(consegue |conseguindo )?respira(r|ndo)?|respirando (mal|estranho|com (muita )?dificuldade)',
+    'sem (conseguir )?respirar|parou de respirar|dificuldade (para|de|em) respirar|sufocando|sufocad[oa]',
+    // "a clínica está sem ar?" fala do ar-condicionado
+    '(?<!\\b(?:clinica|loja|sala|carro|secador|consultorio|recepcao) )(esta|ficou|ficando|cachorr[oa]|cao|cadela|gat[oa]) (quase )?sem ar(?! (condicionado|quente|frio))',
+    '(lingua|gengivas?) (dele |dela )?(esta |estao |ficando |ficou )?(rox[oa]s?|azulad[oa]s?)',
+    'inconsciente|desfaleceu|caiu dur[oa](?! de (sono|cansaco|rir))|perdeu (os sentidos|a consciencia)|nao (esta )?(reage|reagindo)(?! (ao|a|bem)\\b)',
+    // crise ou ataque; "ataque de pulgas" e "crise de ciúme" ficam de fora
+    '(tendo|teve|sofreu|sofrendo|deu|dando|esta com) (um |uma )?(ataque|crise)(?! de (pulgas?|carrapatos?|ciumes?|fofura|raiva|latidos?|choro|ansiedade|carencia|riso|birra|manha|preguica|loucura|energia|agressividade|espirros?|brincadeira)\\b)',
+    '(ataque|crise) (epile[p]?tic[oa]|convulsiv[oa])|infartou|infartando',
+    // parto
+    'em trabalho de parto|esta parindo|comecou a parir|esta dando (a )?(cria|luz)|filhotes? (esta |estao |ficou )?(entalad[oa]s?|atravessad[oa]s?)',
+    // "o dente do filhote não nasce" não é parto
+    '(?<!\\b(?:do|da|dos|das|de) )filhotes? nao (nasce|nascem)',
+    'nao (esta )?(saindo|nascendo) ((o|os|nenhum|mais) )?filhotes?|nao (sai|nasce) (o|os|nenhum|mais) filhotes?',
+    'nao (esta )?(consegue|conseguindo) (parir|dar a luz|ter (o|os) filhotes?)',
+    // retenção de urina
+    `nao (esta )?(consegue|conseguindo) (fazer (o )?(xixi|urina)|urinar|mijar)${NOT_A_PLACE}`,
+    `(sem|parou de) (conseguir )?(fazer (o )?xixi|urinar)${NOT_A_PLACE}`,
+    'nao (faz|fez|esta fazendo) (o )?(xixi|urina) (desde|ha|faz)',
+    `nao (esta )?fazendo (o )?(xixi|urina)${NOT_A_PLACE}`,
+    'nao (urina|urinou|esta urinando) (desde|ha|faz)',
+    '(faz|fazendo) (muita )?forca para (fazer xixi|urinar)',
     'espumando|espuma na boca|tremendo (muito|sem parar|e)',
     '(vomitando|sangrando) (muito|sem parar|sangue)|nao para de vomitar|vomito com sangue|diarreia com sangue',
     // intoxicação ou corpo estranho; até quatro palavras entre o verbo e o objeto
@@ -77,12 +115,43 @@ const NOT_IN_CATALOG =
 const OFFERING =
   /\b(voces (tem|fazem|vendem|atendem|oferecem|aceitam|trabalham|possuem|cuidam)|e (fazem|vendem|atendem)|(fazem|vendem|oferecem|aceitam|trabalham com|tem plantao|tem veterinario))\b/
 
+/** Quem, na clínica, o cliente pode pedir para atender no lugar do robô. */
+const STAFF =
+  'veterinari[oa]|vet|medic[oa]|doutora?|dra?|recepcao|recepcionista|secretari[ao]|gerente|funcionari[oa]|equipe|' +
+  '(?:pessoal|moc[oa]|menin[oa]) d[ao] (?:recepcao|clinica)|' +
+  // "o responsável pelo pet" é o próprio cliente ou alguém da casa dele
+  '(?:don[oa]|responsavel)(?! (?:pel[oa]|d[oa]) (?:pet|cachorr[oa]|gat[oa]|cao|cadela|animal))'
+
+/**
+ * "Falar com", menos quando negado, quando é o que o cliente ainda vai fazer ("vou falar com")
+ * ou o motivo de um horário ("consulta para falar com").
+ */
+const TALK_TO =
+  '(?<!\\bnao (?:quero|preciso|precisa|vou) )' +
+  '(?<!\\b(?:vou|vai|depois de|antes de) )' +
+  '(?<!\\b(?:marcar|agendar|consulta|horario|retorno)\\b.*\\bpara )' +
+  '(?<!\\b(?:levar|levo|trazer|trago) (?:[a-z]+ ){0,3}para )' +
+  '(?:falar|conversar) (?:direto |diretamente )?com'
+const TALK_REQUEST = new RegExp(`\\b${TALK_TO}\\b`)
+
+const PERSON = new RegExp(
+  [
+    'atendente|humano|pessoa de verdade|nao quero robo',
+    '(falar|conversar) com (alguem|uma pessoa|gente|um de voces)|chama(r)? (alguem|uma pessoa)|atendid[oa] por (uma pessoa|alguem|gente)',
+    // o médico do filho ou a secretária da escola não são da clínica
+    `${TALK_TO} (?:(?:o|a|um|uma|algum|alguma|seu|sua) )?(?:${STAFF})` +
+      '(?! (?:d[oa]|pel[oa]) (?:(?:meu|minha) )?(?:filh[oa]|escola|faculdade|creche|trabalho|empresa|condominio))',
+    // "como chama a veterinária?" pergunta um nome
+    '(?<!\\b(?:como|se|como e que) )(chama|chamar|chame) (o |a |um |uma )?(veterinari[oa]|recepcao|recepcionista|secretari[ao]|gerente|responsavel)',
+    `me (?:passa|passe|transfere|transfira|encaminha|encaminhe) para (?:(?:o|a|um|uma) )?(?:${STAFF})`,
+  ]
+    .map((group) => `\\b(?:${group})\\b`)
+    .join('|'),
+)
+
 /** A ordem importa: a primeira regra que casar define a intenção. */
 const INTENT_RULES: [Intent, RegExp][] = [
-  [
-    'pessoa',
-    /\b(atendente|humano|pessoa de verdade|falar com (alguem|uma pessoa|gente)|chama(r)? (alguem|uma pessoa)|nao quero robo)\b/,
-  ],
+  ['pessoa', PERSON],
   ['cancelar', /\b(cancel\w*|desmarc\w*)\b/],
   [
     'remarcar',
@@ -100,7 +169,7 @@ const INTENT_RULES: [Intent, RegExp][] = [
   [
     'horario',
     // "atendem" sozinho não basta: "atendem coelho?" não é pergunta de expediente.
-    /\b(que horas|horario de (funcionamento|atendimento|voces)|horario da clinica|abert[oa]s?|abre|abrem|fecha|fecham|funciona|funcionam|atendem (no |na |aos |de |ate )?(sabado|domingo|feriado|noite|fim de semana|hoje|amanha))\b/,
+    /\b(que horas|horario de (funcionamento|atendimento|voces)|horario da clinica|abert[oa]s?|abre|abrem|fecha|fecham|funciona|funcionam|atendem (no |na |nos |em |aos |de |ate )?(sabado|domingo|feriados?|natal|ano novo|dia \d{1,2}|noite|fim de semana|hoje|amanha))\b/,
   ],
   // Depois das perguntas: "pode confirmar o preço?" não confirma reserva nenhuma.
   ['confirmar', /\b(?<!nao (?:quero |vou |posso |preciso )?)(confirmar|confirmacao|confirmando|confirma|(esta|ficou) marcad[oa])\b/],
@@ -265,6 +334,8 @@ export function createRuleInterpreter(): Interpreter {
       }
 
       const profissionalId = matchProfessional(base.profissionais, text)
+      // "Quero falar com a Nina": o nome de quem atende vale como pedido de pessoa.
+      if (!intencao && profissionalId && TALK_REQUEST.test(text)) intencao = 'pessoa'
       const pet = extractPetName(texto, {
         known: contexto.petsConhecidos,
         asked: conversa.etapa === 'pedindo_pet' && !intencao,

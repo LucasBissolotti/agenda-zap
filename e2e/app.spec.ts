@@ -126,6 +126,28 @@ for (const [hash, heading] of [
 test.describe('no celular', () => {
   test.use({ viewport: { width: 375, height: 740 }, hasTouch: true })
 
+  test('a tabela da prova não parte palavras ao meio', async ({ page }) => {
+    await page.goto('./#/prova')
+    // Fonte mais larga, como a de quem não tem as fontes do Windows.
+    await page.addStyleTag({ content: '* { font-family: Verdana, sans-serif !important; line-height: 1.55 !important; }' })
+    await page.getByRole('button', { name: 'Aplicar a prova' }).click()
+    await page.getByRole('button', { name: 'Falhas (3)' }).waitFor()
+
+    const broken = await page.locator('table th, table td').evaluateAll((cells) =>
+      cells.flatMap((cell) => {
+        const node = cell.firstChild
+        if (!(node instanceof Text)) return []
+        return [...node.data.matchAll(/[^\s-]+/g)].flatMap((word) => {
+          const range = document.createRange()
+          range.setStart(node, word.index)
+          range.setEnd(node, word.index + word[0].length)
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1 ? [word[0]] : []
+        })
+      }),
+    )
+    expect(broken).toEqual([])
+  })
+
   test('usa abas e não rola para os lados', async ({ page }) => {
     const noSideScroll = () =>
       expect

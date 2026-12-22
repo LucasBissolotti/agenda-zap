@@ -11,7 +11,7 @@ const STEPS = [
   },
   {
     title: 'Regras da agenda',
-    text: 'O código verifica expediente, turnos, pausas, folga e conflito, e oferece até três alternativas.',
+    text: 'O código verifica expediente, feriados, turnos, pausas, folga e conflito, e oferece até três alternativas.',
   },
   {
     title: 'Resposta',
@@ -52,6 +52,10 @@ export function HowItWorks() {
           <h2>O que funciona de verdade</h2>
           <ul>
             <li>Marcar, remarcar, cancelar e confirmar sem horário duplicado.</li>
+            <li>
+              Feriados nacionais de data fixa são dia fechado. Os móveis (Carnaval, Sexta-feira
+              Santa, Corpus Christi), os estaduais e os municipais não são considerados.
+            </li>
             <li>Leitura de datas e horas em português, com pergunta quando há ambiguidade.</li>
             <li>Cancelamento e lembrete só agem com um sim ou um não sem ressalva.</li>
             <li>Pedido com ressalva ou palavra fora do esperado não é gravado sem um sim.</li>

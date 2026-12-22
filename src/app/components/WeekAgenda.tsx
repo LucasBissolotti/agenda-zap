@@ -1,6 +1,7 @@
 import { addDays, format, startOfDay } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
 import { useEffect, useState } from 'react'
+import { holidayName } from '../../core/holidays'
 import { parseStamp, toDayKey, toStamp } from '../../core/time'
 import type { DemoState } from '../store'
 import styles from './WeekAgenda.module.css'
@@ -69,13 +70,19 @@ export function WeekAgenda({ state, now }: { state: DemoState; now: Date }) {
       <div className={styles.days} tabIndex={0} role="region" aria-label="Horários da semana">
         {days.map((day) => {
           const key = toDayKey(day)
+          const holiday = holidayName(key)
           const items = agendamentos
             .filter((a) => a.status !== 'cancelado' && a.inicio.startsWith(key))
             .sort((a, b) => a.inicio.localeCompare(b.inicio))
           return (
             <div key={key} className={`${styles.day} ${key === today ? styles.today : ''}`}>
               <h3>{format(day, 'EEE dd/MM', { locale: ptBR })}</h3>
-              {items.length === 0 && <p className={styles.free}>sem horários marcados</p>}
+              {holiday && (
+                <p className={styles.holiday}>
+                  <strong>Feriado</strong> {holiday}: fechado
+                </p>
+              )}
+              {!holiday && items.length === 0 && <p className={styles.free}>sem horários marcados</p>}
               <ul>
                 {items.map((a) => {
                   const pro = base.profissionais.findIndex((p) => p.id === a.profissionalId)

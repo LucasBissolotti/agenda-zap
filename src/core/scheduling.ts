@@ -1,11 +1,12 @@
 import { addDays } from 'date-fns'
+import { holidayName } from './holidays'
 import { fromMinutes, parseStamp, toDayKey, toMinutes, toStamp } from './time'
 import type { Appointment, Base, Period, Professional, Service, Slot } from './types'
 
 const GRID_MINUTES = 30
 const SEARCH_DAYS = 21
 
-export type SlotProblem = 'passado' | 'fechado' | 'fora_do_expediente' | 'ocupado'
+export type SlotProblem = 'passado' | 'feriado' | 'fechado' | 'fora_do_expediente' | 'ocupado'
 
 export interface FindSlotsQuery {
   servicoId: string
@@ -127,6 +128,7 @@ export function freeSlotsOfDay(
   ignorarId?: string,
   profissionalId?: string,
 ): Slot[] {
+  if (holidayName(day)) return []
   const weekday = parseStamp(day).getDay()
   const byStart = new Map<string, Slot>()
   for (const pro of professionalsFor(base, service.id, profissionalId)) {
@@ -178,6 +180,7 @@ export function createAgenda(base: Base): Agenda {
       const day = inicio.slice(0, 10)
       const weekday = parseStamp(day).getDay()
       if (inicio <= toStamp(agora)) return { livre: false, motivo: 'passado' }
+      if (holidayName(day)) return { livre: false, motivo: 'feriado' }
       if (!service || !base.negocio.expediente.some((s) => s.dia === weekday)) {
         return { livre: false, motivo: 'fechado' }
       }

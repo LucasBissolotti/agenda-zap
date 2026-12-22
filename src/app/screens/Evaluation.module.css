@@ -127,7 +127,8 @@
   text-align: left;
   padding: 0.3rem 0.5rem;
   border-bottom: 1px solid var(--border);
-  overflow-wrap: anywhere;
+  /* Com "anywhere" as colunas encolhem até partir palavras curtas ("Intençã/o"). */
+  overflow-wrap: break-word;
 }
 
 .wrong {

@@ -1,5 +1,6 @@
 /** Dados fictícios: a base padrão do negócio e uma agenda de exemplo relativa a uma data. */
 import { addDays, startOfDay } from 'date-fns'
+import { holidayName } from './holidays'
 import { createAgenda } from './scheduling'
 import { toDayKey } from './time'
 import type { Appointment, AppointmentStatus, Base, Shift } from './types'
@@ -193,12 +194,14 @@ function place(base: Base, days: string[], bookings: Booking[]): Appointment[] {
   return placed
 }
 
-/** Os próximos dias em que o negócio abre, a partir da data informada (inclusive). */
+/** Os próximos dias em que o negócio abre (sem feriados), a partir da data informada (inclusive). */
 export function openDaysFrom(base: Base, from: Date, count: number): string[] {
   const days: string[] = []
   for (let i = 0; days.length < count && i < count * 7; i++) {
     const date = addDays(startOfDay(from), i)
-    if (base.negocio.expediente.some((s) => s.dia === date.getDay())) days.push(toDayKey(date))
+    const key = toDayKey(date)
+    const open = base.negocio.expediente.some((s) => s.dia === date.getDay())
+    if (open && !holidayName(key)) days.push(key)
   }
   return days
 }

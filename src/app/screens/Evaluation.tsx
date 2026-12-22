@@ -5,6 +5,9 @@ import { EVAL_CASES } from '../../eval/cases'
 import { percent, runCase, summarize, type CaseResult, type Ratio } from '../../eval/run'
 import styles from './Evaluation.module.css'
 
+/** "fora_de_escopo" sem espaços não quebra de linha e não cabe na coluna do celular. */
+const intentLabel = (intent: string) => intent.replaceAll('_', ' ')
+
 const OUTCOME_LABELS = {
   responde: 'responde',
   recusa: 'recusa',
@@ -49,8 +52,8 @@ function Result({ result }: { result: CaseResult }) {
         <tbody>
           <tr className={result.intencaoOk ? '' : styles.wrong}>
             <th scope="row">Intenção</th>
-            <td>{caso.esperado.intencao}</td>
-            <td>{result.intencaoObtida}</td>
+            <td>{intentLabel(caso.esperado.intencao)}</td>
+            <td>{intentLabel(result.intencaoObtida)}</td>
           </tr>
           <tr className={result.desfechoOk ? '' : styles.wrong}>
             <th scope="row">Desfecho</th>

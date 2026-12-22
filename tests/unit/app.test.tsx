@@ -70,6 +70,18 @@ describe('tela de atendimento', () => {
   })
 })
 
+describe('agenda em semana de feriado', () => {
+  it('mostra o dia como fechado', () => {
+    const store = createDemoStore({ realNow: () => new Date('2026-12-22T13:00:00Z') })
+    render(<App store={store} />)
+    const week = within(screen.getByRole('region', { name: 'Horários da semana' }))
+    const christmas = week.getByRole('heading', { name: /25\/12/ }).parentElement!
+    expect(christmas).toHaveTextContent('Feriado Natal: fechado')
+    expect(christmas).not.toHaveTextContent('sem horários marcados')
+    expect(within(christmas).queryAllByRole('listitem')).toEqual([])
+  })
+})
+
 describe('base do negócio', () => {
   it('o preço salvo aparece no chat', async () => {
     window.location.hash = '#/base'
