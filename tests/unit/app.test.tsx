@@ -29,7 +29,7 @@ describe('tela de atendimento', () => {
     await chat().findByText(/Consulta veterinária: R\$/)
     expect(chat().getByText(/Fonte: Serviços e preços/)).toBeInTheDocument()
     const panel = screen.getByRole('region', { name: 'Registro do atendente' })
-    expect(within(panel).getByText('intenção: preco')).toBeInTheDocument()
+    expect(within(panel).getByText('intenção: preço')).toBeInTheDocument()
     expect(within(panel).getByText('consultar_base')).toBeInTheDocument()
   })
 

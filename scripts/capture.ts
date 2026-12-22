@@ -34,7 +34,7 @@ async function main(): Promise<void> {
     })
 
   try {
-    const desktop = await (await context(1280, 800)).newPage()
+    const desktop = await (await context(1366, 800)).newPage()
     await open(desktop, url)
     await desktop.getByRole('button', { name: 'Horário ocupado' }).click()
     await settle(desktop, 4)

@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type RefObject } from 'react'
 import { baseSchema } from '../../core/schemas'
 import type { Base, KnowledgeItem, Service, Shift } from '../../core/types'
+import { papeis } from '../photos'
 import type { DemoStore } from '../store'
 import { useDemo } from '../useDemo'
 import styles from './BaseEditor.module.css'
@@ -158,15 +159,18 @@ export function BaseEditor({
 
   return (
     <form className={styles.screen} onSubmit={save} noValidate>
-      <div>
-        <h1>Base do negócio</h1>
-        <p className="muted">
-          O atendente só afirma o que está aqui. Ao salvar, a conversa recomeça já com os novos
-          dados. Tudo fica apenas neste navegador.
-        </p>
-      </div>
+      <header className={styles.intro}>
+        <img src={papeis} alt="Gato preto e branco sobre a mesa, ao lado de um caderno" />
+        <div>
+          <h1>Base do negócio</h1>
+          <p>
+            O atendente só afirma o que está aqui. Ao salvar, a conversa recomeça já com os novos
+            dados. Tudo fica apenas neste navegador.
+          </p>
+        </div>
+      </header>
 
-      <fieldset className={`card ${styles.section}`}>
+      <fieldset className={styles.section}>
         <legend>Negócio e expediente</legend>
         <div className={styles.row}>
           <label className={styles.grow}>
@@ -190,7 +194,7 @@ export function BaseEditor({
             const update = (next: Partial<typeof day>) =>
               change({ dias: { ...draft.dias, [dia]: { ...day, ...next } } })
             return (
-              <div key={dia} className={styles.day}>
+              <div key={dia} className={`${styles.day} ${day.aberto ? '' : styles.shut}`}>
                 <label className={styles.check}>
                   <input
                     type="checkbox"
@@ -201,12 +205,14 @@ export function BaseEditor({
                 </label>
                 {day.aberto ? (
                   <>
+                    <span aria-hidden="true">abre</span>
                     <input
                       type="time"
                       aria-label={`${label}: abre`}
                       value={day.inicio}
                       onChange={(e) => update({ inicio: e.target.value })}
                     />
+                    <span aria-hidden="true">fecha</span>
                     <input
                       type="time"
                       aria-label={`${label}: fecha`}
@@ -228,7 +234,7 @@ export function BaseEditor({
         </p>
       </fieldset>
 
-      <fieldset className={`card ${styles.section}`}>
+      <fieldset className={styles.section}>
         <legend>Serviços, preços e duração</legend>
         {draft.servicos.map((s, i) => (
           <div key={s.id} className={styles.item} role="group" aria-label={s.nome}>
@@ -268,15 +274,15 @@ export function BaseEditor({
         ))}
       </fieldset>
 
-      <fieldset className={`card ${styles.section}`}>
+      <fieldset className={styles.section}>
         <legend>Perguntas frequentes</legend>
         {draft.conhecimento.length === 0 && (
-          <p className="empty">Sem perguntas cadastradas: o atendente dirá que não sabe.</p>
+          <p className={styles.empty}>Sem perguntas cadastradas: o atendente dirá que não sabe.</p>
         )}
         {draft.conhecimento.map((k) => (
           <div key={k.id} className={styles.item} role="group" aria-label={k.topico || 'Nova pergunta'}>
             <div className={styles.row}>
-              <label>
+              <label className={styles.subject}>
                 Assunto
                 <input value={k.topico} onChange={(e) => changeKnowledge(k.id, { topico: e.target.value })} />
               </label>
@@ -315,13 +321,18 @@ export function BaseEditor({
         </button>
       </fieldset>
 
-      <div className={`card ${styles.footer}`}>
+      {/* A barra só gruda no pé da tela quando há o que salvar, corrigir ou confirmar. */}
+      <div
+        className={`${styles.footer} ${unsaved || saved || errors.length > 0 ? styles.floating : ''}`}
+      >
         {errors.length > 0 && (
-          <ul className={styles.errors} role="alert">
-            {errors.map((e) => (
-              <li key={e}>{e}</li>
-            ))}
-          </ul>
+          <div className={styles.errors} role="alert">
+            <ul>
+              {errors.map((e) => (
+                <li key={e}>{e}</li>
+              ))}
+            </ul>
+          </div>
         )}
         <p role="status" className={saved ? styles.saved : unsaved ? 'muted small' : 'sr-only'}>
           {saved

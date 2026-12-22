@@ -1,62 +1,205 @@
 .screen {
+  /* Altura da conversa e do registro: o que sobra da primeira dobra. */
+  --fold: max(30rem, calc(100dvh - 10.75rem));
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
+/* Com o aviso na tela, o campo de mensagem continua acima da dobra. */
+.screen:has(.notice) {
+  --fold: max(30rem, calc(100dvh - 14.75rem));
 }
 
-.scripts {
-  display: flex;
-  flex-wrap: wrap;
+:global(main):has(> .screen) {
+  max-width: 1760px;
+}
+
+/* Faixa compacta: o dia, quem vem hoje, o salto no tempo e a sala de espera. */
+.band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto clamp(11rem, 22%, 15.5rem);
   align-items: center;
-  gap: 0.4rem;
+  height: 4.75rem;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--pine-soft);
+}
+
+.lead {
+  padding: 0 1rem;
+}
+
+.lead h1 {
+  color: var(--pine);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+
+.lead p {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lead p::first-letter {
+  text-transform: uppercase;
+}
+
+.today {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0 1rem;
+  border-left: 1px solid #a9c4b7;
+}
+
+.count {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.today ul {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.today li span {
+  display: grid;
+}
+
+.today img {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.more {
+  color: var(--muted);
+}
+
+.band .advance {
+  margin-right: 1rem;
+  border-color: var(--pine);
+  background: var(--marigold);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.band .advance:hover {
+  background: #ffc552;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  object-position: 50% 40%;
 }
 
 .notice {
+  padding: 0.55rem 0.85rem;
+  border-radius: 6px;
   background: var(--warn-soft);
   color: var(--warn);
-  border-radius: 8px;
-  padding: 0.4rem 0.75rem;
+  font-weight: 600;
 }
 
 .tabs {
   display: none;
 }
 
+/* Notebook estreito e tablet deitado: conversa à esquerda; agenda e registro empilhados. */
 .grid {
   display: grid;
-  grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
-  grid-template-rows: minmax(250px, 1.9fr) minmax(170px, 1fr);
+  grid-template-columns: 18rem minmax(0, 1fr);
+  grid-template-areas: 'chat agenda' 'chat agent';
+  grid-template-rows: auto 1fr;
+  align-items: start;
   gap: 0.75rem;
-  height: max(560px, calc(100dvh - 11rem));
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  min-width: 0;
-}
-
-.panel > * {
-  flex: 1;
-  min-height: 0;
 }
 
 .chat {
-  grid-row: 1 / span 2;
+  grid-area: chat;
+  position: sticky;
+  top: 0.75rem;
+  height: var(--fold);
 }
 
-@media (max-width: 860px) {
-  /* A conversa ocupa o espaço que sobrar, para o campo de mensagem caber na primeira tela
-     independentemente da altura das fontes do aparelho. */
+.agenda {
+  grid-area: agenda;
+  min-width: 0;
+}
+
+.agent {
+  grid-area: agent;
+  min-width: 0;
+}
+
+/* A partir daqui o registro fica ao lado, já na primeira dobra. */
+@media (min-width: 1260px) {
+  .grid {
+    grid-template-columns: 17rem minmax(0, 1fr) 15.5rem;
+    grid-template-areas: 'chat agenda agent';
+    grid-template-rows: auto;
+  }
+
+  .agent {
+    position: sticky;
+    top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    max-height: var(--fold);
+  }
+}
+
+@media (min-width: 1366px) {
+  .grid {
+    grid-template-columns: 18rem minmax(0, 1fr) 17rem;
+  }
+}
+
+@media (min-width: 1700px) {
+  .grid {
+    grid-template-columns: 21rem minmax(0, 1fr) 19rem;
+  }
+}
+
+@media (max-width: 1180px) {
+  /* O título sai da vista, mas continua para leitores de tela. */
+  .lead h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lead p {
+    max-width: 8rem;
+    white-space: normal;
+  }
+}
+
+/* Celular e tablet em pé: abas, e a conversa ocupa o que sobrar da primeira tela. */
+@media (max-width: 960px) {
   :global(main):has(> .screen) {
     display: flex;
     flex-direction: column;
@@ -67,58 +210,104 @@
     gap: 0.5rem;
   }
 
-  /* Seis botões em duas linhas, para o campo de mensagem caber na primeira tela. */
-  .toolbar {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.3rem;
+  .band {
+    grid-template-columns: minmax(0, 1fr) auto 5.5rem;
+    height: 4.5rem;
   }
 
-  .scripts {
-    display: contents;
+  .lead {
+    padding: 0 0.65rem;
   }
 
-  .scripts > span {
+  .lead p {
+    max-width: none;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .today {
     display: none;
   }
 
-  .scripts button,
-  .advance {
-    padding: 0.2rem 0.3rem;
-    font-size: 0.8rem;
-    line-height: 1.2;
+  .band .advance {
+    max-width: 7.5rem;
+    margin-right: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.85rem;
+    white-space: normal;
   }
 
   .tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr 1.6fr;
-    gap: 0.25rem;
+    grid-template-columns: 1fr 1fr 1.7fr;
+    border-bottom: 2px solid var(--line);
   }
 
   .tabs button {
-    padding: 0.4rem;
-    font-size: 0.85rem;
+    min-height: 2.75rem;
+    margin-bottom: -2px;
+    padding: 0.3rem 0.2rem;
+    border: 0;
+    border-bottom: 4px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .tabs button:hover {
+    background: transparent;
   }
 
   .tabs button[aria-pressed='true'] {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent-strong);
+    border-bottom-color: var(--marigold);
+    color: var(--ink);
+    font-weight: 700;
   }
 
   .grid {
     flex: 1;
     display: flex;
     flex-direction: column;
-    height: auto;
+    align-items: stretch;
+    gap: 0;
   }
 
   .chat {
+    position: static;
     flex: 1 1 0;
-    min-height: 300px;
+    height: auto;
+    min-height: 21rem;
   }
 
   .hiddenOnMobile {
     display: none;
+  }
+}
+
+/* Celular baixo: a faixa fica só com o texto e o botão. */
+@media (max-width: 960px) and (max-height: 700px) {
+  .band {
+    grid-template-columns: minmax(0, 1fr) auto;
+    height: 3.5rem;
+  }
+
+  .chat {
+    min-height: 19rem;
+  }
+
+  .photo {
+    display: none;
+  }
+}
+
+/* Telas largas com cabeçalho quebrado em duas linhas. */
+@media (min-width: 961px) and (max-width: 1100px) {
+  .screen {
+    --fold: max(30rem, calc(100dvh - 13.5rem));
+  }
+
+  .screen:has(.notice) {
+    --fold: max(30rem, calc(100dvh - 16.5rem));
   }
 }

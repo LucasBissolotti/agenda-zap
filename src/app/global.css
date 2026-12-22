@@ -1,27 +1,30 @@
+/* Recepção de clínica: pinheiro, calêndula, papel frio e tinta esverdeada. */
 :root {
-  --bg: #f4f6f7;
+  --paper: #f6f8f5;
+  --paper-2: #ebf0ea;
   --surface: #ffffff;
-  --surface-alt: #f8fafb;
-  --text: #17202e;
-  --muted: #515b6b;
-  --border: #dde2e8;
-  --border-strong: #8a93a3;
-  --accent: #0f6e68;
-  --accent-strong: #0a544f;
-  --accent-soft: #e2f1ef;
-  --ok: #1a6331;
-  --ok-soft: #e6f4ea;
-  --warn: #7a4a00;
-  --warn-soft: #fff3dc;
-  --danger: #9c211d;
-  --danger-soft: #fdeceb;
-  --radius: 10px;
-  --shadow: 0 1px 2px rgb(16 24 40 / 6%);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 15px;
+  --ink: #15241e;
+  --muted: #485950;
+  --line: #d5ded7;
+  --line-strong: #6f8177;
+  --pine: #0f3b30;
+  --pine-2: #1b5744;
+  --pine-soft: #dbeae2;
+  --marigold: #f5b32e;
+  --marigold-soft: #fcebbb;
+  --ok: #165a33;
+  --ok-soft: #dcefe2;
+  --warn: #6d4200;
+  --warn-soft: #fcebbb;
+  --danger: #952a13;
+  --danger-soft: #fbe3dc;
+  --font-display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
+  --font-body: 'Figtree Variable', 'Segoe UI', sans-serif;
+  font-family: var(--font-body);
+  font-size: 16px;
   line-height: 1.45;
-  color: var(--text);
-  background: var(--bg);
+  color: var(--ink);
+  background: var(--paper);
   color-scheme: light;
 }
 
@@ -40,21 +43,36 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
 h1 {
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: 2rem;
+  font-weight: 750;
 }
 
 h2 {
-  font-size: 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 h3 {
-  font-size: 0.9rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+img {
+  display: block;
+  max-width: 100%;
 }
 
 a {
-  color: var(--accent-strong);
+  color: var(--pine-2);
 }
 
 button,
@@ -66,55 +84,115 @@ textarea {
 }
 
 button {
-  border: 1px solid var(--border);
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
   background: var(--surface);
-  border-radius: 8px;
-  padding: 0.4rem 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
-  font-weight: 500;
 }
 
 button:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent-strong);
+  border-color: var(--pine);
+  background: var(--pine-soft);
 }
 
 button:disabled {
-  opacity: 0.55;
+  opacity: 0.6;
   cursor: default;
 }
 
 button.primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  border-color: var(--pine);
+  background: var(--pine);
   color: #fff;
 }
 
 button.primary:hover:not(:disabled) {
-  background: var(--accent-strong);
-  color: #fff;
+  background: var(--pine-2);
 }
 
 input,
 select,
 textarea {
-  border: 1px solid var(--border-strong);
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  background: var(--surface);
   min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.65rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+/* Sem setas, relógios nem controles desenhados pelo navegador. */
+select {
+  appearance: none;
+}
+
+input[type='number'],
+input[type='time'] {
+  appearance: textfield;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-outer-spin-button,
+input::-webkit-calendar-picker-indicator {
+  display: none;
+  appearance: none;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--pine-2);
   outline-offset: 2px;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+/* Barras de rolagem sem os botões de seta. */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: #8fa398 padding-box;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+  }
+}
+
+/* O marcador nativo de <details> vira texto. */
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: 'abrir';
+  flex: none;
+  margin-left: auto;
+  padding-left: 0.75rem;
+  color: var(--pine-2);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+details[open] > summary::after {
+  content: 'fechar';
 }
 
 .muted {
@@ -122,17 +200,17 @@ textarea {
 }
 
 .small {
-  font-size: 0.82rem;
+  font-size: 0.875rem;
 }
 
 .badge {
   display: inline-block;
-  border-radius: 999px;
-  padding: 0.05rem 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  background: var(--pine-soft);
+  color: var(--pine);
+  font-size: 0.8rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -151,12 +229,6 @@ textarea {
   color: var(--danger);
 }
 
-.empty {
-  color: var(--muted);
-  text-align: center;
-  padding: 1.5rem 1rem;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -164,4 +236,34 @@ textarea {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* No toque, alvos de pelo menos 44 px. */
+@media (pointer: coarse) {
+  button,
+  input,
+  select,
+  summary {
+    min-height: 2.75rem !important;
+  }
+
+  input[type='checkbox'] {
+    min-height: 0 !important;
+  }
+}
+
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,87 +1,158 @@
 .screen {
-  max-width: 1000px;
+  max-width: 68rem;
   margin: 0 auto;
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.screen h1 {
+  color: var(--pine);
+  font-size: 2.75rem;
+}
+
+.lead {
+  margin-top: 0.4rem;
+  font-size: 1.15rem;
+}
+
+/* A foto acompanha a sequência: ela de um lado, os quatro passos descendo do outro. */
+.path {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 2.5rem;
+  margin-top: -0.5rem;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border-radius: 10px;
+  object-fit: cover;
+  object-position: 45% 50%;
+  /* A altura segue a lista de passos, não a da foto. */
+  contain: size;
 }
 
 .flow {
-  list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.5rem;
+  list-style: none;
 }
 
+/* Uma linha do tempo: os números ficam sobre o mesmo traço. */
 .flow li {
   position: relative;
-  padding: 0.9rem;
   display: grid;
-  gap: 0.4rem;
-  align-content: start;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  justify-items: start;
+  gap: 0.35rem 1rem;
+  padding-bottom: 1.5rem;
 }
 
-.flow li:not(:last-child)::after {
-  content: '→';
+.flow li:last-child {
+  padding-bottom: 0;
+}
+
+.flow li > :not(.number) {
+  grid-column: 2;
+}
+
+.flow h2 {
+  align-self: center;
+}
+
+.flow li:not(:last-child)::before {
+  content: '';
   position: absolute;
-  right: -1.2rem;
-  top: 50%;
-  translate: 0 -50%;
-  color: var(--accent);
-  font-size: 1.2rem;
-  font-weight: 700;
+  top: 3rem;
+  bottom: 0;
+  left: calc(1.5rem - 1.5px);
+  border-left: 3px solid var(--marigold);
 }
 
 .number {
-  width: 1.7rem;
-  height: 1.7rem;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #fff;
+  grid-row: span 3;
+  width: 3rem;
+  height: 3rem;
   display: grid;
   place-items: center;
-  font-weight: 700;
+  border-radius: 50%;
+  background: var(--pine);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 750;
+}
+
+.example {
+  padding: 0.45rem 0.7rem;
+  border-radius: 6px;
+  background: var(--paper-2);
+  color: var(--muted);
   font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
 
 .handoff {
-  border: 1px solid #e2b866;
-  background: var(--warn-soft);
-  border-radius: var(--radius);
-  padding: 0.9rem 1rem;
   display: grid;
-  gap: 0.3rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding: 1.5rem;
+  border-radius: 10px;
+  background: var(--marigold-soft);
+}
+
+.handoff p {
+  font-size: 1.05rem;
 }
 
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 2rem;
 }
 
-.columns section {
-  padding: 1rem;
+.columns h2 {
+  padding-bottom: 0.6rem;
+  border-bottom: 4px solid var(--pine);
+}
+
+.fake h2 {
+  border-bottom-style: dashed;
+  border-bottom-color: var(--line-strong);
 }
 
 .columns ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.columns li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
 @media (max-width: 800px) {
-  .flow,
-  .columns {
+  .screen h1 {
+    font-size: 1.9rem;
+  }
+
+  .path,
+  .columns,
+  .handoff {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .flow li:not(:last-child)::after {
-    content: '↓';
-    right: 50%;
-    top: auto;
-    bottom: -1.45rem;
-    translate: 50% 0;
+  .path {
+    gap: 1.25rem;
+  }
+
+  .photo {
+    height: 9rem;
+    contain: none;
   }
 }

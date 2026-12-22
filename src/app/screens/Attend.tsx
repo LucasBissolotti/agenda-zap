@@ -1,9 +1,14 @@
+import { format } from 'date-fns'
+import { ptBR } from 'date-fns/locale'
 import { useState } from 'react'
+import { holidayName } from '../../core/holidays'
+import { toDayKey } from '../../core/time'
 import { AgentPanel } from '../components/AgentPanel'
 import { Chat } from '../components/Chat'
 import { WeekAgenda } from '../components/WeekAgenda'
-import { SCRIPT_IDS, SCRIPT_LABELS, scriptMessages, type ScriptId } from '../scripts'
-import type { AdvanceResult, DemoStore } from '../store'
+import { petPhoto, recepcao } from '../photos'
+import { scriptMessages, type ScriptId } from '../scripts'
+import type { AdvanceResult, DemoState, DemoStore } from '../store'
 import { useDemo } from '../useDemo'
 import styles from './Attend.module.css'
 
@@ -19,6 +24,42 @@ const ADVANCE_NOTICES: Record<AdvanceResult, string> = {
   enviado: '',
   ja_enviado: 'O lembrete já foi enviado. Responda SIM ou NÃO na conversa.',
   sem_reserva: 'Não há reserva pendente desta cliente. Marque um horário primeiro (botão Marcar).',
+}
+
+/** Quem a clínica espera hoje, um a um, para o dia caber na primeira dobra. */
+function Today({ state, now }: { state: DemoState; now: Date }) {
+  const key = toDayKey(now)
+  const holiday = holidayName(key)
+  const expected = state.agendamentos
+    .filter((a) => a.status !== 'cancelado' && a.inicio.startsWith(key))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))
+  const count = expected.length
+
+  return (
+    <div className={styles.today}>
+      <p className={styles.count}>
+        {holiday
+          ? `Feriado (${holiday}): clínica fechada`
+          : count === 0
+            ? 'Nenhum atendimento hoje'
+            : `${count} ${count === 1 ? 'atendimento' : 'atendimentos'} hoje`}
+      </p>
+      {count > 0 && (
+        <ul aria-label="Atendimentos de hoje">
+          {expected.slice(0, 3).map((a) => (
+            <li key={a.id}>
+              <img src={petPhoto(a.pet)} alt="" width="36" height="36" />
+              <span>
+                <strong>{a.pet}</strong>
+                {a.inicio.slice(11)}
+              </span>
+            </li>
+          ))}
+          {count > 3 && <li className={styles.more}>e mais {count - 3}</li>}
+        </ul>
+      )}
+    </div>
+  )
 }
 
 export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelayMs: number }) {
@@ -43,23 +84,26 @@ export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelay
     setNotice(ADVANCE_NOTICES[store.advanceToEve()])
   }
 
-  const panel = (id: Tab) => `${styles.panel} ${tab === id ? '' : styles.hiddenOnMobile}`
+  const panel = (id: Tab) => (tab === id ? '' : styles.hiddenOnMobile)
+
+  const now = store.now()
 
   return (
     <div className={styles.screen}>
-      <h1 className="sr-only">Atendimento</h1>
-      <div className={styles.toolbar}>
-        <div className={styles.scripts} role="group" aria-label="Roteiros de conversa">
-          <span className="muted small">Roteiros:</span>
-          {SCRIPT_IDS.map((id) => (
-            <button key={id} type="button" onClick={() => void runScript(id)}>
-              {SCRIPT_LABELS[id]}
-            </button>
-          ))}
+      <div className={styles.band}>
+        <div className={styles.lead}>
+          <h1>Atendimento</h1>
+          <p>{format(now, "EEEE, dd/MM 'às' HH:mm", { locale: ptBR })}</p>
         </div>
+        <Today state={state} now={now} />
         <button type="button" className={styles.advance} onClick={advance}>
           Avançar para a véspera
         </button>
+        <img
+          className={styles.photo}
+          src={recepcao}
+          alt="Três cães boxer sentados lado a lado, olhando para cima"
+        />
       </div>
       <p role="status" className={notice ? styles.notice : 'sr-only'}>
         {notice}
@@ -74,13 +118,13 @@ export function Attend({ store, scriptDelayMs }: { store: DemoStore; scriptDelay
       </div>
 
       <div className={styles.grid}>
-        <div className={`${panel('conversa')} ${styles.chat}`}>
-          <Chat store={store} state={state} />
+        <div className={`${styles.chat} ${panel('conversa')}`}>
+          <Chat store={store} state={state} onScript={(id) => void runScript(id)} />
         </div>
-        <div className={`${panel('agenda')} ${styles.agenda}`}>
-          <WeekAgenda state={state} now={store.now()} />
+        <div className={`${styles.agenda} ${panel('agenda')}`}>
+          <WeekAgenda state={state} now={now} active={tab === 'agenda'} />
         </div>
-        <div className={`${panel('agente')} ${styles.agent}`}>
+        <div className={`${styles.agent} ${panel('agente')}`}>
           <AgentPanel turns={state.turnos} base={state.base} />
         </div>
       </div>

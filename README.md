@@ -8,21 +8,30 @@ Em clínicas, salões e oficinas, resposta demorada e agenda controlada à mão 
 
 **Demonstração:** https://lucasbissolotti.github.io/agenda-zap/ (GitHub Pages, publicada a partir da branch `main`)
 
-![Roteiro "Marcar": a conversa de um lado, a agenda e o registro do atendente do outro](docs/demo.gif)
+![Roteiro "Marcar": a conversa em formato de celular de um lado e o livro de horários da semana do outro](docs/demo.gif)
 
 ## Roteiro de 1 minuto
 
-1. Em **Atendimento**, clique em **Marcar** e veja a reserva aparecer na agenda da semana.
+1. Em **Atendimento**, toque na sugestão **Marcar**, dentro da conversa, e veja a reserva aparecer no livro de horários da semana, com a foto do pet.
 2. Clique em **Horário ocupado**: o atendente recusa o conflito e oferece três alternativas.
 3. Clique em **Pergunta fora da base**: ele informa o preço do banho (com a fonte), diz que não sabe responder sobre hotel e, na segunda pergunta sem resposta (castração), passa para uma pessoa.
 4. Clique em **Urgência**: a conversa passa na hora, sem orientação médica, com um resumo.
-5. Clique em **Avançar para a véspera**: chega o lembrete; responda SIM, NÃO ou deixe sem resposta. Se não houver reserva pendente, clique em **Marcar** antes.
+5. Clique em **Avançar para a véspera**, na faixa do topo: chega o lembrete; responda SIM, NÃO ou deixe sem resposta. Se não houver reserva pendente, clique em **Marcar** antes.
 6. Em **Prova do robô**, clique em **Aplicar a prova** e abra as falhas.
 7. Em **Base do negócio**, mude um preço, salve e pergunte o preço no chat.
 
 | Atendimento | Prova do robô | No celular |
 | --- | --- | --- |
 | ![Tela de atendimento](docs/atendimento.png) | ![Tela da prova](docs/prova.png) | <img src="docs/celular.png" alt="Aviso de conversa passada para uma pessoa, no celular" width="220"> |
+
+## A tela de atendimento
+
+- **Conversa** com cara de celular: os roteiros são sugestões de resposta, e a resposta ao lembrete aparece no mesmo lugar.
+- **Agenda** como livro de horários: régua de horas e blocos posicionados pelo início e pela duração, com o dia inteiro na página. Atendimentos simultâneos dividem a coluna do dia, que se alarga; quando a semana não cabe, o livro rola para o lado e avisa. Cada profissional tem uma cor e uma barra lateral diferente. Feriado e fora do expediente ficam hachurados.
+- Cada bloco é um botão que abre a ficha do atendimento: pet, serviço, horário, tutor, profissional e situação.
+- No celular, a agenda vira uma lista por dia, a partir de hoje; os dias anteriores ficam recolhidos.
+- **O que o atendente fez:** a intenção e os campos lidos, depois as ferramentas chamadas em ordem, com o JSON de cada uma. Em telas largas o painel fica ao lado da agenda.
+- Cada pet da agenda de exemplo tem um retrato; um nome novo, digitado na conversa, usa o retrato padrão. As fotos são de banco livre e não são dos animais fictícios ([créditos](CREDITOS.md)).
 
 ## O que é real e o que é simulado
 
@@ -50,7 +59,7 @@ handleMessage(estado, mensagem, { relogio, agenda, base, interprete })
 ```
 
 - `src/core` é TypeScript puro, sem React e sem acesso ao navegador; o relógio é injetado.
-- `src/app` é a interface (React, CSS Modules, rotas por hash).
+- `src/app` é a interface (React, CSS Modules, rotas por hash). Fotos e fontes são servidas pelo próprio site, sem CDN.
 - `src/llm/llmInterpreter.ts` é um interpretador opcional com modelo de linguagem, só para Node. Ele extrai intenção e campos; a agenda continua decidida pelo código. **Não foi testado contra a API real**: os testes usam uma resposta simulada. O site não o importa e não há chave no navegador.
 - `integrations/` tem um handler de webhook de exemplo e um fluxo n8n escrito no formato de exportação.
 
@@ -135,4 +144,4 @@ Para a prova com modelo de linguagem (opcional, gera custo na sua conta): `OPENA
 
 ## Licença
 
-[MIT](LICENSE) © Lucas Bissolotti
+[MIT](LICENSE) © Lucas Bissolotti. As fotografias e as fontes têm licenças próprias, listadas em [CREDITOS.md](CREDITOS.md).

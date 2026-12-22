@@ -45,16 +45,12 @@ export function App({ store, scriptDelayMs = 700 }: { store: DemoStore; scriptDe
 
   return (
     <div className={styles.app}>
-      <aside className={styles.strip} aria-label="Aviso">
-        Demonstração: nenhuma mensagem real é enviada. Dados fictícios.
-      </aside>
       <header className={styles.header}>
         <div className={styles.brand}>
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="30" height="30" />
-          <div>
-            <p className={styles.name}>{state.base.negocio.nome}</p>
-            <p className="muted small">Atendente de agendamento por mensagem</p>
-          </div>
+          <p className={styles.name}>{state.base.negocio.nome}</p>
+          <p className={styles.notice}>
+            Demonstração: nenhuma mensagem real é enviada. Dados fictícios.
+          </p>
         </div>
         <nav aria-label="Telas" className={styles.nav}>
           {ROUTES.map((r) => (
@@ -63,7 +59,7 @@ export function App({ store, scriptDelayMs = 700 }: { store: DemoStore; scriptDe
             </a>
           ))}
         </nav>
-        <button type="button" onClick={reset}>
+        <button type="button" className={styles.reset} onClick={reset}>
           Reiniciar demo
         </button>
       </header>

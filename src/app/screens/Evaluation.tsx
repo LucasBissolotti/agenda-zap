@@ -3,10 +3,16 @@ import { EVAL_NOW } from '../../core/seed'
 import { formatDay, toDayKey } from '../../core/time'
 import { EVAL_CASES } from '../../eval/cases'
 import { percent, runCase, summarize, type CaseResult, type Ratio } from '../../eval/run'
+import { INTENT_LABELS } from '../labels'
+import { olhar } from '../photos'
 import styles from './Evaluation.module.css'
 
-/** "fora_de_escopo" sem espaços não quebra de linha e não cabe na coluna do celular. */
-const intentLabel = (intent: string) => intent.replaceAll('_', ' ')
+const EXPECTATIONS = {
+  agenda: 'ele mexa na agenda ou ofereça horários',
+  responde: 'ele responda com o que está cadastrado',
+  recusa: 'ele diga que não sabe ou não faz',
+  passa: 'ele chame uma pessoa',
+}
 
 const OUTCOME_LABELS = {
   responde: 'responde',
@@ -17,22 +23,49 @@ const OUTCOME_LABELS = {
 
 function Score({ label, ratio, main = false }: { label: string; ratio: Ratio; main?: boolean }) {
   return (
-    <div className={`card ${styles.score} ${main ? styles.mainScore : ''}`}>
+    <div className={`${styles.score} ${main ? styles.mainScore : styles.row}`}>
       <dt>{label}</dt>
       <dd>
         <strong>{percent(ratio)}</strong>
-        <span className="small">
+        <span>
           {ratio.certos} de {ratio.total}
         </span>
+        <meter min={0} max={ratio.total || 1} value={ratio.certos} aria-hidden="true" />
       </dd>
     </div>
+  )
+}
+
+/** Antes de aplicar, a tela já mostra o que será perguntado, por desfecho esperado. */
+function Preview() {
+  return (
+    <section className={styles.preview} aria-labelledby="preview-title">
+      <h2 id="preview-title">O que vai ser perguntado</h2>
+      <div className={styles.kinds}>
+        {(['agenda', 'responde', 'recusa', 'passa'] as const).map((outcome) => {
+          const cases = EVAL_CASES.filter((c) => c.esperado.desfecho === outcome)
+          return (
+            <div key={outcome}>
+              <h3>
+                <span>{cases.length}</span> esperam que {EXPECTATIONS[outcome]}
+              </h3>
+              <ul>
+                {cases.slice(0, 3).map((c) => (
+                  <li key={c.id}>{c.turnos[0]}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 
 function Result({ result }: { result: CaseResult }) {
   const { caso } = result
   return (
-    <details className={`card ${styles.case}`} open={!result.aprovado}>
+    <details className={styles.case} open={!result.aprovado}>
       <summary>
         <span className={`badge ${result.aprovado ? 'ok' : 'danger'}`}>
           {result.aprovado ? 'passou' : 'falhou'}
@@ -52,8 +85,8 @@ function Result({ result }: { result: CaseResult }) {
         <tbody>
           <tr className={result.intencaoOk ? '' : styles.wrong}>
             <th scope="row">Intenção</th>
-            <td>{intentLabel(caso.esperado.intencao)}</td>
-            <td>{intentLabel(result.intencaoObtida)}</td>
+            <td>{INTENT_LABELS[caso.esperado.intencao]}</td>
+            <td>{INTENT_LABELS[result.intencaoObtida]}</td>
           </tr>
           <tr className={result.desfechoOk ? '' : styles.wrong}>
             <th scope="row">Desfecho</th>
@@ -117,38 +150,38 @@ export function Evaluation() {
 
   return (
     <div className={styles.screen}>
-      <div className={styles.intro}>
-        <h1>Prova do robô</h1>
-        <p>
-          {EVAL_CASES.length} conversas com resposta esperada, para ver onde o atendente acerta e
-          onde erra antes de ser ligado.
-        </p>
-        <p className="muted small">
-          A prova usa a base e a agenda originais (não as suas edições), com o relógio fixo em{' '}
-          {formatDay(toDayKey(EVAL_NOW))}. Um caso passa quando a intenção, o desfecho e o conteúdo
-          exigido conferem. “Agenda” significa que o atendente ofereceu horários ou marcou, remarcou
-          ou cancelou.
-        </p>
-        <div className={styles.actions}>
-          <button type="button" className="primary" onClick={() => void apply()} disabled={running}>
-            {running ? 'Aplicando...' : 'Aplicar a prova'}
-          </button>
-          {(running || done) && (
-            <label className={styles.progress}>
-              <progress value={results.length} max={EVAL_CASES.length} />
-              <span className="small">
-                {results.length} de {EVAL_CASES.length} casos
-              </span>
-            </label>
-          )}
+      <header className={styles.hero}>
+        <img src={olhar} alt="Olhos de um gato laranja encarando a câmera" className={styles.eyes} />
+        <div className={styles.intro}>
+          <h1>Prova do robô</h1>
+          <p className={styles.lead}>
+            {EVAL_CASES.length} conversas com resposta esperada, para ver onde o atendente acerta e
+            onde erra antes de ser ligado.
+          </p>
         </div>
-      </div>
+        <div className={styles.run}>
+          <div className={styles.actions}>
+            <button type="button" className="primary" onClick={() => void apply()} disabled={running}>
+              {running ? 'Aplicando...' : 'Aplicar a prova'}
+            </button>
+            {(running || done) && (
+              <label className={styles.progress}>
+                <progress value={results.length} max={EVAL_CASES.length} />
+                <span className="small">
+                  {results.length} de {EVAL_CASES.length} casos
+                </span>
+              </label>
+            )}
+          </div>
+          <p className="muted small">
+            Usa a base e a agenda originais (não as suas edições), com o relógio fixo em{' '}
+            {formatDay(toDayKey(EVAL_NOW))}. Um caso passa quando a intenção, o desfecho e o
+            conteúdo exigido conferem.
+          </p>
+        </div>
+      </header>
 
-      {!summary && !running && (
-        <p className={`card empty ${styles.intro}`}>
-          A prova roda no seu navegador e leva poucos segundos. Os resultados aparecem aqui.
-        </p>
-      )}
+      {!summary && !running && <Preview />}
 
       {summary && (
         <>
@@ -161,7 +194,7 @@ export function Evaluation() {
             <Score label="Também o conteúdo" ratio={summary.detalhados} />
           </dl>
 
-          <div className={`card ${styles.caveat}`}>
+          <div className={styles.caveat}>
             <h2>Como ler estes números</h2>
             <ul>
               <li>
@@ -189,7 +222,7 @@ export function Evaluation() {
               Todos ({results.length})
             </button>
           </div>
-          {visible.length === 0 && <p className="card empty">Nenhuma falha nesta execução.</p>}
+          {visible.length === 0 && <p className={styles.none}>Nenhuma falha nesta execução.</p>}
           <div className={styles.cases}>
             {visible.map((r) => (
               <Result key={r.caso.id} result={r} />

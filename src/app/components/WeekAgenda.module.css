@@ -1,71 +1,222 @@
+/* A semana como um livro de horários: régua à esquerda, um dia por coluna. */
 .agenda {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  container: agenda / inline-size;
+  min-width: 0;
+  /* "clip" e não "hidden": os nomes dos dias grudam no alto quando a página rola. */
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-top: 6px solid var(--pine);
+  border-radius: 4px 4px 10px 10px;
+  background: var(--surface);
 }
 
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 1rem;
-  padding: 0.55rem 0.85rem;
-  border-bottom: 1px solid var(--border);
+  gap: 0.4rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin-right: auto;
+}
+
+.title p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.nav {
+  display: flex;
+}
+
+.nav button {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 0;
+  font-size: 0.85rem;
+}
+
+.nav button:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.nav button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.nav button + button {
+  margin-left: -1.5px;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  list-style: none;
-  margin: 0 0 0 auto;
+  gap: 0.3rem;
+  margin: 0;
   padding: 0;
-  font-size: 0.78rem;
+  list-style: none;
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
-.legend li::before {
-  content: '';
-  display: inline-block;
-  width: 0.6rem;
-  height: 0.6rem;
-  border-radius: 2px;
-  margin-right: 0.3rem;
-  background: var(--pro);
+.legend li {
+  position: relative;
+  padding: 0.1rem 0.5rem 0.1rem 0.85rem;
+  overflow: hidden;
+  border: 1px solid var(--pro);
+  border-radius: 5px;
+  background: var(--tint);
+  color: var(--deep);
 }
 
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 0.75rem;
+}
+
+.key span {
+  padding: 0.05rem 0.4rem;
+  border-radius: 5px;
+}
+
+.keyPending {
+  border: 2px dashed var(--muted);
+}
+
+.keyMine {
+  border: 2px solid var(--marigold);
+  box-shadow: inset 0 0 0 1px var(--marigold);
+}
+
+/* Cada profissional tem cor e desenho de barra próprios: não depende só da cor. */
 .pro0 {
-  --pro: #0f6e68;
+  --pro: #1c7356;
+  --tint: #dbf0e4;
+  --deep: #0b3b2b;
+  --bar: linear-gradient(var(--pro), var(--pro));
 }
 
 .pro1 {
-  --pro: #6246a8;
+  --pro: #3c55ad;
+  --tint: #e0e6fb;
+  --deep: #1c2b66;
+  --bar: repeating-linear-gradient(var(--pro) 0 5px, transparent 5px 8px);
 }
 
 .pro2 {
-  --pro: #a9501a;
+  --pro: #b0461d;
+  --tint: #fce1d4;
+  --deep: #66230c;
+  --bar: linear-gradient(90deg, var(--pro) 0 1.5px, transparent 1.5px 3px, var(--pro) 3px);
 }
 
-.nav {
-  display: flex;
-  gap: 0.25rem;
+.legend li::before,
+.entry::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--bar);
 }
 
-.nav button {
-  padding: 0.2rem 0.6rem;
+.sideways {
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--marigold-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.earlierToggle {
+  display: none;
 }
 
 .days {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(104px, 1fr);
+  grid-template-columns: 2.875rem var(--columns);
+  align-content: start;
+}
+
+.sidewaysBook {
+  overflow-x: auto;
+}
+
+.days:focus-visible {
+  outline-offset: -3px;
+}
+
+.ruler,
+.day {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 2.75rem calc(var(--length) + 1.25rem);
+  min-width: 0;
+}
+
+.ruler {
+  position: sticky;
+  z-index: 4;
+  left: 0;
+  background: var(--surface);
+}
+
+.corner,
+.day h3 {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  border-bottom: 2px solid var(--pine);
+  background: var(--surface);
+}
+
+.marks {
+  position: relative;
+  margin-top: 0.5rem;
+  border-right: 1px solid var(--line);
+}
+
+/* Marcas: traço na hora cheia e um menor na meia hora. */
+.marks::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: 0.3rem;
+  height: var(--length);
+  background: repeating-linear-gradient(
+    var(--line-strong) 0 1px,
+    transparent 1px calc(var(--hour) / 2)
+  );
+}
+
+.marks span {
+  position: absolute;
+  right: 0.4rem;
+  translate: 0 -50%;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.marks .clock {
+  right: 0.15rem;
+  z-index: 1;
+  padding: 0 0.2rem;
+  border-radius: 4px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
 }
 
 .day {
-  border-right: 1px solid var(--border);
-  padding: 0 0.35rem 0.5rem;
+  grid-template-areas: 'head' 'body';
+  border-right: 1px solid var(--line);
 }
 
 .day:last-child {
@@ -73,116 +224,452 @@
 }
 
 .day h3 {
-  position: sticky;
-  top: 0;
-  background: var(--surface);
-  padding: 0.35rem 0.1rem;
-  font-size: 0.8rem;
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  line-height: 1.05;
   text-transform: capitalize;
 }
 
-.today h3 {
-  color: var(--accent-strong);
-  border-bottom: 2px solid var(--accent);
-}
-
-.day ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.35rem;
-}
-
-.free {
+.date {
+  font-family: var(--font-body);
   font-size: 0.75rem;
+  font-weight: 500;
   color: var(--muted);
-  padding: 0.25rem 0.1rem;
+}
+
+.today h3 {
+  background: var(--pine);
+  color: #fff;
+}
+
+.today .date {
+  color: #f8d37f;
+}
+
+.holiday,
+.free {
+  grid-area: body;
+  z-index: 1;
+  align-self: start;
+  margin: 1rem 0.25rem 0;
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.3;
 }
 
 .holiday {
-  margin-bottom: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--warn);
-  background: var(--warn-soft);
+  padding: 0.5rem 0.2rem;
+  border: 2px solid var(--marigold);
   border-radius: 6px;
-  padding: 0.3rem 0.4rem;
+  background: var(--marigold-soft);
 }
 
 .holiday strong {
   display: block;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+
+.free {
+  color: var(--muted);
+}
+
+.body {
+  grid-area: body;
+  position: relative;
+  margin-top: 0.5rem;
+  height: var(--length);
+  background: repeating-linear-gradient(
+    var(--line) 0 1px,
+    transparent 1px var(--hour)
+  );
+}
+
+.holiday ~ .body,
+.closed {
+  background: repeating-linear-gradient(135deg, var(--paper-2) 0 6px, #fff 6px 12px);
+}
+
+.closed {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .item {
+  container: block / size;
+  position: absolute;
+  top: calc(var(--top) + 1px);
+  left: calc(var(--lane) * 100% / var(--lanes) + 2px);
+  width: calc(100% / var(--lanes) - 4px);
+  height: var(--height);
+}
+
+.item .entry {
+  position: relative;
   display: grid;
-  gap: 0.05rem;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--pro);
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  grid-auto-rows: min-content;
+  column-gap: 0.2rem;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+  padding: 2px 1px 2px 7px;
+  overflow: hidden;
+  border: 1px solid var(--pro);
   border-radius: 6px;
-  padding: 0.3rem 0.4rem;
-  font-size: 0.76rem;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+  background: var(--tint);
+  color: var(--deep);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.item .entry:hover {
+  border-color: var(--pro);
+  background: var(--tint);
+  filter: brightness(0.97);
+}
+
+.item .entry:focus-visible {
+  outline: 3px solid var(--pine);
+  outline-offset: 1px;
+}
+
+.entry img {
+  grid-row: 1 / span 2;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.entry > :not(img) {
+  grid-column: 2;
+  max-width: 100%;
+}
+
+.pet {
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* Em bloco alto, serviço e tutor usam a largura toda, abaixo da foto. */
+.entry > .service,
+.entry > .who {
+  grid-column: 1 / -1;
+}
+
+.service {
+  margin-top: 3px;
 }
 
 .time {
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .flags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  gap: 2px;
 }
 
-.flags:empty {
-  display: none;
+.entry > .flags {
+  grid-column: 1 / -1;
+  margin-top: 3px;
 }
 
 .flags :global(.badge) {
-  font-size: 0.66rem;
-  padding: 0 0.35rem;
+  padding: 0 0.3rem;
+  border: 1px solid currentcolor;
+  font-size: 0.68rem;
 }
 
-.pending {
-  border-style: dashed;
-  border-left-style: solid;
+/* Passado perde saturação, pendente ganha tracejado, desta conversa ganha calêndula;
+   o tom do profissional fica em todos os casos. */
+.past .entry {
+  filter: saturate(0.45);
 }
 
-.past {
-  background: var(--surface-alt);
+.pending .entry {
+  border: 2px dashed var(--pro);
+}
+
+.mine .entry {
+  box-shadow: 0 0 0 2px var(--marigold);
 }
 
 .highlight {
-  border-color: var(--pro);
-  border-style: solid;
-  box-shadow: 0 0 0 2px var(--pro);
-  margin-inline: 1px;
+  z-index: 2;
 }
 
-@media (max-width: 860px) {
+.highlight .entry {
+  border: 2px solid var(--pine);
+  box-shadow: 0 0 0 3px var(--marigold);
+}
+
+.pending.highlight .entry {
+  border-style: dashed;
+}
+
+/* No livro, o que não cabe no bloco sai da vista mas continua para leitores de tela
+   (e aparece inteiro na ficha, ao tocar). */
+@container agenda (min-width: 640px) {
+  .item .pet {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .item .time {
+    white-space: nowrap;
+  }
+
+  .until,
+  .short,
+  .service,
+  .who,
+  .flags {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Abaixo disto o horário final sairia cortado. */
+  @container block (min-width: 116px) {
+    .until {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+
+  @container block (min-width: 168px) {
+    .short {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+
+  @container block (min-width: 88px) and (min-height: 62px) {
+    .service {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  @container block (min-width: 112px) and (min-height: 100px) {
+    .who {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  @container block (min-height: 56px) {
+    .flags {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  /* "desta conversa" só entra onde cabe inteiro; o contorno calêndula já marca o bloco. */
+  @container block (max-width: 111px) or (max-height: 99px) {
+    .flags .ours {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+
+  /* Bloco alto e estreito: o nome comprido pode usar duas linhas. */
+  @container block (min-height: 56px) {
+    .pet {
+      overflow-wrap: anywhere;
+    }
+
+    .item .pet {
+      white-space: normal;
+    }
+  }
+
+  /* Bloco muito estreito (semana com domingo): foto menor para o nome caber inteiro. */
+  @container block (max-width: 95px) {
+    .item .entry {
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      column-gap: 2px;
+      padding-left: 5px;
+    }
+
+    .item .entry img {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+}
+
+/* Tela estreita: lista por dia, com as fotos grandes. */
+@container agenda (max-width: 639px) {
+  .header {
+    gap: 0.5rem;
+  }
+
+  .title {
+    width: 100%;
+  }
+
+  .key {
+    margin-left: 0;
+  }
+
+  .nav button {
+    min-height: 2.75rem;
+  }
+
+  .sideways {
+    display: none;
+  }
+
+  .earlierToggle {
+    display: block;
+    width: 100%;
+    min-height: 2.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--pine-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
   .days {
-    grid-auto-flow: row;
-    grid-auto-columns: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .ruler,
+  .closed {
+    display: none;
   }
 
   .day {
+    display: block;
     border-right: 0;
-    border-bottom: 1px solid var(--border);
-    padding-inline: 0.75rem;
+  }
+
+  .day.earlier {
+    display: none;
   }
 
   .day h3 {
     position: static;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+    font-size: 1.05rem;
+  }
+
+  .date {
+    font-size: 0.9rem;
+  }
+
+  .today h3 {
+    background: var(--pine);
+  }
+
+  .holiday,
+  .free {
+    margin: 0.6rem 0.75rem;
+    text-align: left;
+  }
+
+  .body {
+    height: auto;
+    margin: 0;
+    background: none;
   }
 
   .item {
-    font-size: 0.85rem;
+    container: none;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0.5rem 0.6rem;
+    scroll-margin: 4rem 0;
   }
 
-  .legend {
-    margin-left: 0;
-    order: 3;
-    width: 100%;
+  .item .entry {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 0.45rem 0.45rem 0.45rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+  }
+
+  .entry img {
+    grid-row: 1 / span 5;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 8px;
+  }
+
+  .entry > .service,
+  .entry > .who,
+  .entry > .flags {
+    grid-column: 2;
+  }
+
+  .service {
+    margin-top: 0;
+  }
+
+  .pet {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .time {
+    font-weight: 700;
+  }
+
+  /* Na lista, o profissional já aparece na linha do tutor. */
+  .short {
+    display: none;
   }
 }
